@@ -19,6 +19,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.isaacthevibecoder.focusdiscipline.ui.screens.HomeScreen
 import com.isaacthevibecoder.focusdiscipline.ui.screens.PlaceholderScreen
+import com.isaacthevibecoder.focusdiscipline.ui.screens.ProfileScreen
 
 @Composable
 fun FocusDisciplineApp() {
@@ -59,10 +60,10 @@ fun FocusDisciplineApp() {
         ) {
             Destination.entries.forEach { destination ->
                 composable(destination.route) {
-                    if (destination == Destination.HOME) {
-                        HomeScreen()
-                    } else {
-                        PlaceholderScreen(destination)
+                    when (destination) {
+                        Destination.HOME -> HomeScreen()
+                        Destination.PROFILE -> ProfileScreen()
+                        else -> PlaceholderScreen(destination)
                     }
                 }
             }

@@ -20,6 +20,8 @@ class ContrastTest {
         val pairs = mapOf(
             "text on background" to (c.onBackground to c.background),
             "muted text on background" to (c.onSurfaceVariant to c.surface),
+            "app name on background" to (c.primary to c.background),
+            "gold tagline on background" to (c.secondary to c.background),
             "text on card" to (c.onSurface to c.surfaceContainerHighest),
             "gold title on card" to (c.secondary to c.surfaceContainerHighest),
             "text on button" to (c.onPrimary to c.primary),

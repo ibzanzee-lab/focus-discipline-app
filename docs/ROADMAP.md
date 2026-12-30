@@ -7,7 +7,8 @@ Each phase is finished only when its build and tests pass.
 - [x] Cloud build and tests on GitHub Actions
 - [x] Light and dark theme (midnight navy, champagne gold, warm white)
 - [x] Five-tab navigation with placeholder screens
-- [ ] Confirmed working on a physical phone
+- [x] Confirmed working on a physical phone (version 0.1.0)
+- [x] Branding on Home and About section in Profile (version 0.2.0)
 
 ## Phase 2: Welcome and accounts
 - [ ] Choose an authentication provider (compare free-tier limits first)

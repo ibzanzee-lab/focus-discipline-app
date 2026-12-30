@@ -37,7 +37,7 @@ jobs:
           if-no-files-found: error
 
   android10:
-    name: Test on Android 10
+    name: Test on Android 10 (Galaxy S9 screen size)
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -61,6 +61,8 @@ jobs:
           arch: x86_64
           profile: pixel_2
           script: |
+            adb shell wm size 1080x2220
+            adb shell wm density 480
             ./gradlew connectedDebugAndroidTest --stacktrace
             find app/build -name 'TEST-*.xml' -exec grep -ho '<testsuite [^>]*>' {} + | grep testsuite
             ./gradlew installDebug

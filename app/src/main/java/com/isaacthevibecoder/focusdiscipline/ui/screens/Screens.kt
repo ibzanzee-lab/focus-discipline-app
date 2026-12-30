@@ -1,5 +1,6 @@
 package com.isaacthevibecoder.focusdiscipline.ui.screens
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,7 +19,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.isaacthevibecoder.focusdiscipline.BuildConfig
 import com.isaacthevibecoder.focusdiscipline.R
+import com.isaacthevibecoder.focusdiscipline.ui.components.BrandHeader
+import com.isaacthevibecoder.focusdiscipline.ui.components.CreatorCredit
 import com.isaacthevibecoder.focusdiscipline.ui.navigation.Destination
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -29,6 +33,7 @@ fun HomeScreen() {
     val date = remember(now) { now.format(DateTimeFormatter.ofPattern("EEEE, d MMMM")) }
 
     ScreenColumn(Destination.HOME) {
+        BrandHeader()
         Header(title = stringResource(greetingFor(now.hour)), subtitle = date)
         InfoCard(
             title = stringResource(R.string.motto_title),
@@ -38,6 +43,19 @@ fun HomeScreen() {
             title = stringResource(R.string.coming_soon),
             body = stringResource(Destination.HOME.summary),
         )
+        CreatorCredit()
+    }
+}
+
+@Composable
+fun ProfileScreen() {
+    ScreenColumn(Destination.PROFILE) {
+        Header(title = stringResource(Destination.PROFILE.label))
+        InfoCard(
+            title = stringResource(R.string.coming_soon),
+            body = stringResource(Destination.PROFILE.summary),
+        )
+        AboutCard()
     }
 }
 
@@ -98,5 +116,37 @@ private fun InfoCard(title: String, body: String) {
             )
             Text(text = body, style = MaterialTheme.typography.bodyMedium)
         }
+    }
+}
+
+@Composable
+private fun AboutCard() {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.about_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.semantics { heading() },
+            )
+            AboutRow(R.string.about_app_name, stringResource(R.string.app_name))
+            AboutRow(R.string.about_version, BuildConfig.VERSION_NAME)
+            AboutRow(R.string.about_creator, stringResource(R.string.creator_name))
+        }
+    }
+}
+
+@Composable
+private fun AboutRow(@StringRes label: Int, value: String) {
+    Column {
+        Text(
+            text = stringResource(label),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(text = value, style = MaterialTheme.typography.bodyLarge)
     }
 }

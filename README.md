@@ -9,8 +9,8 @@ Built by **Isaac the Vibe Coder** 🇳🇬
 ## Status
 
 **Phase 1: project foundation.** The app opens, follows the phone's light or dark setting,
-and has five tabs: Home, Planner, Focus, Progress and Profile. The features behind the tabs
-are not built yet. See the [roadmap](docs/ROADMAP.md).
+and has five tabs: Home, Planner, Focus, Progress and Profile. Home shows the logo, name and
+tagline, and Profile has an About section. The main features are not built yet. See the [roadmap](docs/ROADMAP.md).
 
 ## Get a test build
 

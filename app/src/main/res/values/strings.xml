@@ -21,4 +21,15 @@
     <string name="summary_focus">Study, Deep Work and Custom focus sessions with app blocking.</string>
     <string name="summary_progress">Focus hours, streaks, badges and how well you keep your plans.</string>
     <string name="summary_profile">Your account, preferences and accountability settings.</string>
+
+    <string name="wordmark">FOCUS &amp; DISCIPLINE</string>
+    <string name="tagline">Take control of your time. Become consistent.</string>
+    <string name="logo_description">Focus &amp; Discipline logo</string>
+    <string name="creator_name">Isaac the Vibe Coder 🇳🇬</string>
+    <string name="creator_credit">Built by Isaac the Vibe Coder 🇳🇬</string>
+
+    <string name="about_title">About</string>
+    <string name="about_app_name">App name</string>
+    <string name="about_version">Version</string>
+    <string name="about_creator">Created by</string>
 </resources>
