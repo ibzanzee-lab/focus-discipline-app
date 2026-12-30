@@ -1,0 +1,18 @@
+# Build output
+.gradle/
+build/
+*.apk
+*.aab
+
+# Local machine settings
+local.properties
+.idea/
+*.iml
+.kotlin/
+
+# Secrets (never commit these in a public repository)
+*.jks
+*.keystore
+keystore.properties
+google-services.json
+.env

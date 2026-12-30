@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Focus &amp; Discipline</string>
+
+    <string name="tab_home">Home</string>
+    <string name="tab_planner">Planner</string>
+    <string name="tab_focus">Focus</string>
+    <string name="tab_progress">Progress</string>
+    <string name="tab_profile">Profile</string>
+
+    <string name="greeting_morning">Good morning</string>
+    <string name="greeting_afternoon">Good afternoon</string>
+    <string name="greeting_evening">Good evening</string>
+
+    <string name="motto_title">Your promise</string>
+    <string name="motto">Make a promise. Plan your day. Protect your time. Keep your commitment.</string>
+    <string name="coming_soon">Coming soon</string>
+
+    <string name="summary_home">Today\'s commitments, daily progress, your smart alarm and daily review.</string>
+    <string name="summary_planner">Plan your day and week, set priorities and add reminders.</string>
+    <string name="summary_focus">Study, Deep Work and Custom focus sessions with app blocking.</string>
+    <string name="summary_progress">Focus hours, streaks, badges and how well you keep your plans.</string>
+    <string name="summary_profile">Your account, preferences and accountability settings.</string>
+</resources>
