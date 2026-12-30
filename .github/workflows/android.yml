@@ -28,6 +28,8 @@ jobs:
         with:
           cache-provider: basic
       - run: ./gradlew assembleDebug testDebugUnitTest lintDebug --stacktrace
+      - name: Show how many tests ran
+        run: find app/build -name 'TEST-*.xml' -exec grep -ho '<testsuite [^>]*>' {} + | grep testsuite
       - uses: actions/upload-artifact@v7
         with:
           name: focus-discipline-apk
@@ -60,6 +62,7 @@ jobs:
           profile: pixel_2
           script: |
             ./gradlew connectedDebugAndroidTest --stacktrace
+            find app/build -name 'TEST-*.xml' -exec grep -ho '<testsuite [^>]*>' {} + | grep testsuite
             ./gradlew installDebug
             mkdir -p screenshots
             adb shell am start -W -n com.isaacthevibecoder.focusdiscipline/.MainActivity
