@@ -26,7 +26,7 @@ class BrandingTest {
     fun profileShowsAboutDetails() {
         rule.onNodeWithTag("tab_profile").performClick()
         rule.onNodeWithText("Focus & Discipline").performScrollTo().assertIsDisplayed()
-        rule.onNodeWithText("0.2.0").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText(BuildConfig.VERSION_NAME).performScrollTo().assertIsDisplayed()
         rule.onNodeWithText("Isaac the Vibe Coder 🇳🇬").performScrollTo().assertIsDisplayed()
     }
 }

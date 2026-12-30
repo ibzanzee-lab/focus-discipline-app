@@ -1,6 +1,16 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
+}
+
+// A permanent signing key for test builds. It is supplied by GitHub secrets and never stored
+// in this repository. Without it, Android's temporary debug key is used.
+val testKeystore: String? = System.getenv("TEST_KEYSTORE_FILE")
+
+ksp {
+    // Saves a description of the database layout, needed to upgrade it safely later.
+    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 android {
@@ -14,9 +24,20 @@ android {
         applicationId = "com.isaacthevibecoder.focusdiscipline"
         minSdk = 26 // Android 8.0
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        if (testKeystore != null) {
+            getByName("debug") {
+                storeFile = file(testKeystore)
+                storePassword = System.getenv("TEST_KEYSTORE_PASSWORD")
+                keyAlias = "focus-test"
+                keyPassword = System.getenv("TEST_KEYSTORE_PASSWORD")
+            }
+        }
     }
 
     buildFeatures {
@@ -37,6 +58,11 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.activity.compose)
     implementation(libs.navigation.compose)
+    implementation(libs.room.runtime)
+    implementation(libs.room.ktx)
+    ksp(libs.room.compiler)
+    implementation(libs.lifecycle.viewmodel.compose)
+    implementation(libs.lifecycle.runtime.compose)
 
     testImplementation(libs.junit)
 

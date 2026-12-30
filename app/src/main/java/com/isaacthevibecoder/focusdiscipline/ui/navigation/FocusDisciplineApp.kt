@@ -1,5 +1,6 @@
 package com.isaacthevibecoder.focusdiscipline.ui.navigation
 
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -17,6 +18,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.isaacthevibecoder.focusdiscipline.ui.planner.PlannerRoute
 import com.isaacthevibecoder.focusdiscipline.ui.screens.HomeScreen
 import com.isaacthevibecoder.focusdiscipline.ui.screens.PlaceholderScreen
 import com.isaacthevibecoder.focusdiscipline.ui.screens.ProfileScreen
@@ -56,12 +58,15 @@ fun FocusDisciplineApp() {
         NavHost(
             navController = navController,
             startDestination = Destination.HOME.route,
-            modifier = Modifier.padding(innerPadding),
+            modifier = Modifier
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding),
         ) {
             Destination.entries.forEach { destination ->
                 composable(destination.route) {
                     when (destination) {
                         Destination.HOME -> HomeScreen()
+                        Destination.PLANNER -> PlannerRoute()
                         Destination.PROFILE -> ProfileScreen()
                         else -> PlaceholderScreen(destination)
                     }
