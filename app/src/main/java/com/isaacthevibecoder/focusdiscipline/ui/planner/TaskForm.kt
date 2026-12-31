@@ -32,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -50,7 +51,6 @@ import com.isaacthevibecoder.focusdiscipline.domain.DraftProblem
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.TextStyle
-import java.util.Locale
 
 private enum class Picking { DATE, TIME, REMINDER }
 
@@ -167,6 +167,7 @@ fun TaskForm(
             }
         }
         if (draft.repeat == Repeat.SELECTED_DAYS) {
+            val locale = LocalConfiguration.current.locales[0]
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 DayOfWeek.values().forEach { day ->
                     val selected = day in draft.days
@@ -176,7 +177,7 @@ fun TaskForm(
                             val days = if (selected) draft.days - day else draft.days + day
                             onChange(draft.copy(days = days))
                         },
-                        label = { Text(day.getDisplayName(TextStyle.SHORT, Locale.getDefault())) },
+                        label = { Text(day.getDisplayName(TextStyle.SHORT, locale)) },
                     )
                 }
             }
