@@ -19,14 +19,16 @@ class ContrastTest {
     private fun assertReadable(theme: String, c: ColorScheme) {
         val pairs = mapOf(
             "text on background" to (c.onBackground to c.background),
-            "muted text on background" to (c.onSurfaceVariant to c.surface),
-            "app name on background" to (c.primary to c.background),
-            "gold tagline on background" to (c.secondary to c.background),
-            "text on card" to (c.onSurface to c.surfaceContainerHighest),
-            "gold title on card" to (c.secondary to c.surfaceContainerHighest),
-            "text on button" to (c.onPrimary to c.primary),
-            "selected tab icon" to (c.onSecondaryContainer to c.secondaryContainer),
-            "tab label" to (c.onSurfaceVariant to c.surfaceContainer),
+            "muted text on background" to (c.onSurfaceVariant to c.background),
+            "highlight on background" to (c.primary to c.background),
+            "text in a panel" to (c.onSurface to c.surfaceContainer),
+            "muted text in a panel" to (c.onSurfaceVariant to c.surfaceContainer),
+            "selected tab" to (c.primary to c.surfaceContainer),
+            "alert in a panel" to (c.error to c.surfaceContainer),
+            "text on a burgundy button" to (c.onPrimaryContainer to c.primaryContainer),
+            "text on a Missed tag" to (c.onTertiary to c.tertiary),
+            "text on a selected block" to (c.onSecondaryContainer to c.secondaryContainer),
+            "rescheduled tag" to (c.onSurfaceVariant to c.surfaceVariant),
         )
         pairs.forEach { (name, colours) ->
             val ratio = contrast(colours.first, colours.second)

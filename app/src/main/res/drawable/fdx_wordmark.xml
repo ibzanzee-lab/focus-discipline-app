@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/brand.py. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="220dp"
+    android:height="80dp"
+    android:viewportWidth="220"
+    android:viewportHeight="80">
+    <path android:fillColor="#FF000000" android:fillType="evenOdd" android:pathData="M0,0H56V18H20V31H50V49H20V80H0ZM66,0H104L136,32V48L104,80H66ZM86,18V62H96L116,42V38L96,18ZM146,0H170L183,22L196,0H220L196,40L220,80H196L183,58L170,80H146L170,40Z" />
+</vector>

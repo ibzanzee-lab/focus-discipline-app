@@ -16,11 +16,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -37,10 +35,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import com.isaacthevibecoder.focusdiscipline.R
 import com.isaacthevibecoder.focusdiscipline.data.Priority
@@ -48,6 +44,13 @@ import com.isaacthevibecoder.focusdiscipline.data.Repeat
 import com.isaacthevibecoder.focusdiscipline.data.TaskType
 import com.isaacthevibecoder.focusdiscipline.domain.Draft
 import com.isaacthevibecoder.focusdiscipline.domain.DraftProblem
+import com.isaacthevibecoder.focusdiscipline.ui.components.FdxChip
+import com.isaacthevibecoder.focusdiscipline.ui.components.PrimaryButton
+import com.isaacthevibecoder.focusdiscipline.ui.components.ScreenHeader
+import com.isaacthevibecoder.focusdiscipline.ui.components.SecondaryButton
+import com.isaacthevibecoder.focusdiscipline.ui.components.SectionLabel
+import com.isaacthevibecoder.focusdiscipline.ui.theme.ControlShape
+import com.isaacthevibecoder.focusdiscipline.ui.theme.Dimens
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.TextStyle
@@ -80,19 +83,18 @@ fun TaskForm(
             .fillMaxSize()
             .imePadding()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(start = Dimens.margin, end = Dimens.margin, bottom = Dimens.section),
+        verticalArrangement = Arrangement.spacedBy(Dimens.item),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = stringResource(if (editing) R.string.edit_task else R.string.new_task),
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier
-                    .weight(1f)
-                    .semantics { heading() },
-            )
-            TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) }
-        }
+        ScreenHeader(
+            title = stringResource(if (editing) R.string.edit_task else R.string.new_task),
+            overline = stringResource(R.string.tab_planner),
+            trailing = {
+                TextButton(onClick = onCancel, shape = ControlShape) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
+        )
 
         OutlinedTextField(
             value = draft.title,
@@ -117,10 +119,10 @@ fun TaskForm(
         Label(R.string.field_type)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TaskType.entries.forEach { type ->
-                FilterChip(
+                FdxChip(
                     selected = draft.type == type,
+                    label = stringResource(typeLabel(type)),
                     onClick = { onChange(draft.copy(type = type)) },
-                    label = { Text(stringResource(typeLabel(type))) },
                     modifier = Modifier.testTag("type_${type.name}"),
                 )
             }
@@ -128,9 +130,12 @@ fun TaskForm(
         Hint(stringResource(typeHint(draft.type)))
 
         Label(R.string.field_date)
-        OutlinedButton(onClick = { picking = Picking.DATE }, enabled = !editing) {
-            Text(formatDate(draft.date))
-        }
+        SecondaryButton(
+            text = formatDate(draft.date),
+            onClick = { picking = Picking.DATE },
+            enabled = !editing,
+            modifier = Modifier.fillMaxWidth(),
+        )
         if (editing) {
             Hint(stringResource(R.string.date_locked))
         } else if (draft.date < today) {
@@ -141,16 +146,20 @@ fun TaskForm(
             Label(
                 if (draft.type == TaskType.DEADLINE) R.string.field_due else R.string.field_start,
             )
-            OutlinedButton(onClick = { picking = Picking.TIME }) { Text(formatTime(time)) }
+            SecondaryButton(
+                text = formatTime(time),
+                onClick = { picking = Picking.TIME },
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
 
         Label(R.string.field_priority)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Priority.entries.forEach { priority ->
-                FilterChip(
+                FdxChip(
                     selected = draft.priority == priority,
+                    label = stringResource(priorityLabel(priority)),
                     onClick = { onChange(draft.copy(priority = priority)) },
-                    label = { Text(stringResource(priorityLabel(priority))) },
                 )
             }
         }
@@ -158,10 +167,10 @@ fun TaskForm(
         Label(R.string.field_repeat)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Repeat.entries.forEach { repeat ->
-                FilterChip(
+                FdxChip(
                     selected = draft.repeat == repeat,
+                    label = stringResource(repeatLabel(repeat)),
                     onClick = { onChange(draft.copy(repeat = repeat)) },
-                    label = { Text(stringResource(repeatLabel(repeat))) },
                     modifier = Modifier.testTag("repeat_${repeat.name}"),
                 )
             }
@@ -171,13 +180,13 @@ fun TaskForm(
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 DayOfWeek.values().forEach { day ->
                     val selected = day in draft.days
-                    FilterChip(
+                    FdxChip(
                         selected = selected,
+                        label = day.getDisplayName(TextStyle.SHORT, locale),
                         onClick = {
                             val days = if (selected) draft.days - day else draft.days + day
                             onChange(draft.copy(days = days))
                         },
-                        label = { Text(day.getDisplayName(TextStyle.SHORT, locale)) },
                     )
                 }
             }
@@ -210,9 +219,11 @@ fun TaskForm(
             )
         }
         if (draft.remind) {
-            OutlinedButton(onClick = { picking = Picking.REMINDER }) {
-                Text(stringResource(R.string.remind_at, formatTime(draft.reminderTime)))
-            }
+            SecondaryButton(
+                text = stringResource(R.string.remind_at, formatTime(draft.reminderTime)),
+                onClick = { picking = Picking.REMINDER },
+                modifier = Modifier.fillMaxWidth(),
+            )
             if (notificationsDenied) Hint(stringResource(R.string.notifications_off))
         }
 
@@ -224,14 +235,11 @@ fun TaskForm(
             )
         }
 
-        Button(
+        PrimaryButton(
+            text = stringResource(R.string.save),
             onClick = onSave,
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag("save_task"),
-        ) {
-            Text(stringResource(R.string.save))
-        }
+            modifier = Modifier.testTag("save_task"),
+        )
     }
 
     when (picking) {
@@ -264,7 +272,7 @@ fun TaskForm(
 
 @Composable
 private fun Label(text: Int) {
-    Text(stringResource(text), style = MaterialTheme.typography.titleSmall)
+    SectionLabel(stringResource(text))
 }
 
 @Composable

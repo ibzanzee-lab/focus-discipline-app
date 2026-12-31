@@ -1,5 +1,6 @@
 package com.isaacthevibecoder.focusdiscipline.ui.planner
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -7,15 +8,16 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -31,6 +33,8 @@ import com.isaacthevibecoder.focusdiscipline.domain.Action
 import com.isaacthevibecoder.focusdiscipline.domain.Entry
 import com.isaacthevibecoder.focusdiscipline.domain.actionsFor
 import com.isaacthevibecoder.focusdiscipline.domain.wasTickedLate
+import com.isaacthevibecoder.focusdiscipline.ui.components.SecondaryButton
+import com.isaacthevibecoder.focusdiscipline.ui.theme.ControlShape
 import java.time.LocalDate
 
 /** One task. Tapping it shows the description and what can be done with it. */
@@ -48,13 +52,28 @@ fun EntryCard(
     val done = entry.status == Status.COMPLETED
     val tickLabel = stringResource(R.string.tick_task, commitment.title)
 
-    Card(
+    val colors = MaterialTheme.colorScheme
+    // The edge of each card shows where the commitment stands.
+    val edge = when (entry.status) {
+        Status.COMPLETED -> colors.onSurface
+        Status.MISSED, Status.IN_PROGRESS -> colors.tertiary
+        Status.TODO, Status.RESCHEDULED -> colors.outlineVariant
+    }
+
+    Surface(
         onClick = onToggle,
+        color = colors.surfaceContainer,
+        shape = ControlShape,
+        border = BorderStroke(1.dp, colors.outlineVariant),
         modifier = Modifier
             .fillMaxWidth()
             .testTag("entry_${commitment.title}"),
     ) {
-        Column(modifier = Modifier.padding(start = 4.dp, end = 12.dp, top = 8.dp, bottom = 12.dp)) {
+        Column(
+            modifier = Modifier
+                .drawBehind { drawRect(edge, size = Size(4.dp.toPx(), size.height)) }
+                .padding(start = 8.dp, end = 12.dp, top = 8.dp, bottom = 12.dp),
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(
                     checked = done,
@@ -74,7 +93,7 @@ fun EntryCard(
                         text = details(entry),
                         style = MaterialTheme.typography.bodySmall,
                         color = if (commitment.priority == Priority.HIGH) {
-                            MaterialTheme.colorScheme.secondary
+                            MaterialTheme.colorScheme.error
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
                         },
@@ -105,12 +124,11 @@ fun EntryCard(
                     }
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         actions.forEach { action ->
-                            OutlinedButton(
+                            SecondaryButton(
+                                text = stringResource(actionLabel(action)),
                                 onClick = { onAction(action) },
                                 modifier = Modifier.testTag("action_${action.name}"),
-                            ) {
-                                Text(stringResource(actionLabel(action)))
-                            }
+                            )
                         }
                     }
                 }
@@ -157,11 +175,20 @@ private fun Note(text: String) {
 @Composable
 private fun StatusLabel(status: Status) {
     val colors = MaterialTheme.colorScheme
-    val (background, foreground) = when (status) {
-        Status.COMPLETED -> colors.secondaryContainer to colors.onSecondaryContainer
-        Status.IN_PROGRESS -> colors.primaryContainer to colors.onPrimaryContainer
-        Status.MISSED -> colors.errorContainer to colors.onErrorContainer
-        Status.TODO, Status.RESCHEDULED -> colors.surfaceVariant to colors.onSurfaceVariant
+    val (fill, ink, line) = when (status) {
+        Status.COMPLETED -> Triple(
+            colors.primaryContainer,
+            colors.onPrimaryContainer,
+            colors.primaryContainer,
+        )
+        Status.MISSED -> Triple(colors.tertiary, colors.onTertiary, colors.tertiary)
+        Status.IN_PROGRESS -> Triple(Color.Transparent, colors.onSurface, colors.tertiary)
+        Status.TODO -> Triple(Color.Transparent, colors.onSurfaceVariant, colors.outline)
+        Status.RESCHEDULED -> Triple(
+            colors.surfaceVariant,
+            colors.onSurfaceVariant,
+            colors.surfaceVariant,
+        )
     }
     val label = stringResource(
         when (status) {
@@ -172,7 +199,12 @@ private fun StatusLabel(status: Status) {
             Status.RESCHEDULED -> R.string.status_rescheduled
         },
     )
-    Surface(color = background, contentColor = foreground, shape = MaterialTheme.shapes.small) {
+    Surface(
+        color = fill,
+        contentColor = ink,
+        border = BorderStroke(1.dp, line),
+        shape = MaterialTheme.shapes.small,
+    ) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,

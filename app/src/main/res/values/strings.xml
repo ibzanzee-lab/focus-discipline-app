@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Focus &amp; Discipline</string>
+    <string name="app_name">FDX</string>
 
     <string name="tab_home">Home</string>
     <string name="tab_planner">Planner</string>
@@ -12,26 +12,43 @@
     <string name="greeting_afternoon">Good afternoon</string>
     <string name="greeting_evening">Good evening</string>
 
-    <string name="motto_title">Your promise</string>
-    <string name="motto">Make a promise. Plan your day. Protect your time. Keep your commitment.</string>
-    <string name="coming_soon">Coming soon</string>
+    <string name="app_name_long">FDX · Focus &amp; Discipline</string>
+    <string name="philosophy">Focus. Discipline. Execution.</string>
+    <string name="logo_full">FDX, Focus &amp; Discipline</string>
+    <string name="logo_compact">FDX</string>
 
-    <string name="summary_home">Today\'s commitments, daily progress, your smart alarm and daily review.</string>
-    <string name="summary_planner">Plan your day and week, set priorities and add reminders.</string>
-    <string name="summary_focus">Study, Deep Work and Custom focus sessions with app blocking.</string>
-    <string name="summary_progress">Focus hours, streaks, badges and how well you keep your plans.</string>
-    <string name="summary_profile">Your account, preferences and accountability settings.</string>
+    <string name="todays_execution">Today\'s execution</string>
+    <string name="completed_word">completed</string>
+    <string name="no_commitments">No commitments set</string>
+    <string name="nothing_today">Nothing is planned for today.</string>
+    <string name="all_executed">All commitments executed.</string>
+    <string name="missed_and_open">%1$d missed · %2$d open</string>
+    <string name="next_up">Next up</string>
+    <string name="deadline_word">Deadline</string>
+    <string name="open_planner">Open planner</string>
+    <string name="plan_today">Plan today</string>
 
-    <string name="wordmark">FOCUS &amp; DISCIPLINE</string>
-    <string name="tagline">Take control of your time. Become consistent.</string>
-    <string name="logo_description">Focus &amp; Discipline logo</string>
-    <string name="creator_name">Isaac the Vibe Coder 🇳🇬</string>
-    <string name="creator_credit">Built by Isaac the Vibe Coder 🇳🇬</string>
+    <string name="planner_overline">Commitments</string>
 
+    <string name="this_week">This week · %1$s – %2$s</string>
+    <string name="open_word">Open</string>
+    <string name="execution_rate">Execution rate</string>
+    <string name="no_results">Nothing completed or missed yet this week.</string>
+    <string name="rate_detail">%1$d completed out of %2$d completed or missed.</string>
+    <string name="day_by_day">Day by day</string>
+    <string name="progress_limit">Streaks and earlier weeks are not available yet.</string>
+
+    <string name="focus_overline">Sessions</string>
+    <string name="not_available">Not available yet</string>
+    <string name="focus_body">Timed Deep Work, Study and Custom sessions will arrive in a later version.</string>
+
+    <string name="profile_overline">Account and app</string>
+    <string name="account">Account</string>
+    <string name="account_body">Accounts are not available yet. Your plans are saved on this phone only.</string>
     <string name="about_title">About</string>
-    <string name="about_app_name">App name</string>
+    <string name="about_app_name">App</string>
+    <string name="about_philosophy">Philosophy</string>
     <string name="about_version">Version</string>
-    <string name="about_creator">Created by</string>
 
     <string name="mode_day">Day</string>
     <string name="mode_week">Week</string>
@@ -43,10 +60,10 @@
     <string name="next">Later</string>
     <string name="add_task">Add task</string>
     <string name="add_on">Add task on %1$s</string>
-    <string name="day_summary">%1$d of %2$d done · tap a task for options</string>
+    <string name="day_summary">%1$d of %2$d done</string>
     <string name="nothing_planned">Nothing planned</string>
-    <string name="empty_title">Nothing planned yet</string>
-    <string name="empty_body">Tap \"Add task\" to make your first promise for this day.</string>
+    <string name="empty_title">No commitments</string>
+    <string name="empty_body">Nothing is planned for this day.</string>
     <string name="new_task">New task</string>
     <string name="edit_task">Edit task</string>
     <string name="cancel">Cancel</string>

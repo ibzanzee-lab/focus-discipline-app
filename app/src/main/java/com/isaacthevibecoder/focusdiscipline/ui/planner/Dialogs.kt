@@ -5,13 +5,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -31,6 +30,8 @@ import com.isaacthevibecoder.focusdiscipline.R
 import com.isaacthevibecoder.focusdiscipline.data.Repeat
 import com.isaacthevibecoder.focusdiscipline.data.TaskType
 import com.isaacthevibecoder.focusdiscipline.domain.Entry
+import com.isaacthevibecoder.focusdiscipline.ui.components.FdxChip
+import com.isaacthevibecoder.focusdiscipline.ui.components.SecondaryButton
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -121,17 +122,25 @@ fun RescheduleDialog(
                 Text(stringResource(R.string.reschedule_body))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     choices.forEach { (tag, label, choice) ->
-                        FilterChip(
+                        FdxChip(
                             selected = date == choice,
+                            label = stringResource(label),
                             onClick = { date = choice },
-                            label = { Text(stringResource(label)) },
                             modifier = Modifier.testTag(tag),
                         )
                     }
                 }
-                OutlinedButton(onClick = { pickingDate = true }) { Text(formatDate(date)) }
+                SecondaryButton(
+                    text = formatDate(date),
+                    onClick = { pickingDate = true },
+                    modifier = Modifier.fillMaxWidth(),
+                )
                 time?.let {
-                    OutlinedButton(onClick = { pickingTime = true }) { Text(formatTime(it)) }
+                    SecondaryButton(
+                        text = formatTime(it),
+                        onClick = { pickingTime = true },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
                 if (tooEarly) {
                     Text(

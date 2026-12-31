@@ -4,16 +4,21 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.isaacthevibecoder.focusdiscipline.ui.navigation.FocusDisciplineApp
-import com.isaacthevibecoder.focusdiscipline.ui.theme.FocusDisciplineTheme
+import androidx.compose.runtime.LaunchedEffect
+import com.isaacthevibecoder.focusdiscipline.ui.navigation.FdxApp
+import com.isaacthevibecoder.focusdiscipline.ui.theme.FdxTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            FocusDisciplineTheme {
-                FocusDisciplineApp()
+            FdxTheme {
+                // The splash picture has done its job once the app is drawing.
+                LaunchedEffect(Unit) {
+                    window.setBackgroundDrawableResource(R.color.window_background)
+                }
+                FdxApp()
             }
         }
     }

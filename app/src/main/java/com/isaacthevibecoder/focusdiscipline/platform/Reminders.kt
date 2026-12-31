@@ -93,7 +93,8 @@ private fun showReminder(context: Context, commitment: Commitment) {
         PendingIntent.FLAG_IMMUTABLE,
     )
     val notification = Notification.Builder(context, CHANNEL)
-        .setSmallIcon(R.drawable.ic_planner)
+        .setSmallIcon(R.drawable.ic_notification)
+        .setColor(context.getColor(R.color.burgundy))
         .setContentTitle(commitment.title)
         .setContentText(text)
         .setContentIntent(open)

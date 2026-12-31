@@ -6,12 +6,14 @@ import androidx.compose.runtime.Composable
 
 /** Follows the phone's light or dark setting automatically. */
 @Composable
-fun FocusDisciplineTheme(
+fun FdxTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
     MaterialTheme(
         colorScheme = if (darkTheme) DarkColors else LightColors,
+        typography = FdxTypography,
+        shapes = FdxShapes,
         content = content,
     )
 }

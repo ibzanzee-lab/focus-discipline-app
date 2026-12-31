@@ -1,54 +1,63 @@
 package com.isaacthevibecoder.focusdiscipline
 
+import androidx.compose.material3.Surface
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import com.isaacthevibecoder.focusdiscipline.ui.components.BrandHeader
-import com.isaacthevibecoder.focusdiscipline.ui.theme.ChampagneGold
-import com.isaacthevibecoder.focusdiscipline.ui.theme.FocusDisciplineTheme
+import com.isaacthevibecoder.focusdiscipline.ui.components.FdxLogo
+import com.isaacthevibecoder.focusdiscipline.ui.theme.Burgundy
+import com.isaacthevibecoder.focusdiscipline.ui.theme.Charcoal
+import com.isaacthevibecoder.focusdiscipline.ui.theme.Crimson
+import com.isaacthevibecoder.focusdiscipline.ui.theme.FdxTheme
 import com.isaacthevibecoder.focusdiscipline.ui.theme.WarmWhite
 import kotlin.math.abs
-import kotlin.math.hypot
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
-/** Reads the pixels on screen to make sure the logo artwork is really drawn. */
+/** Reads the pixels on screen to make sure the logo is drawn in the right colours. */
 class LogoTest {
     @get:Rule
     val rule = createComposeRule()
 
     @Test
-    fun logoIsDrawnInLightTheme() = assertLogoDrawn(darkTheme = false)
+    fun fullLogoInLightTheme() = assertLogo(full = true, dark = false)
 
     @Test
-    fun logoIsDrawnInDarkTheme() = assertLogoDrawn(darkTheme = true)
+    fun fullLogoInDarkTheme() = assertLogo(full = true, dark = true)
 
-    private fun assertLogoDrawn(darkTheme: Boolean) {
+    @Test
+    fun compactLogoInLightTheme() = assertLogo(full = false, dark = false)
+
+    @Test
+    fun compactLogoInDarkTheme() = assertLogo(full = false, dark = true)
+
+    private fun assertLogo(full: Boolean, dark: Boolean) {
         rule.setContent {
-            FocusDisciplineTheme(darkTheme = darkTheme) { BrandHeader() }
+            FdxTheme(darkTheme = dark) { Surface { FdxLogo(full = full) } }
         }
         val pixels = rule.onNodeWithTag("brand_logo").captureToImage().toPixelMap()
 
-        var white = 0
-        var gold = 0
-        for (x in 0 until pixels.width) {
-            for (y in 0 until pixels.height) {
-                // Look inside the circle only, leaving out the gold border.
-                val fromCentre = hypot(x - pixels.width / 2f, y - pixels.height / 2f)
-                if (fromCentre > pixels.width * 0.45f) continue
-                if (pixels[x, y].isCloseTo(WarmWhite)) white++
-                if (pixels[x, y].isCloseTo(ChampagneGold)) gold++
+        fun count(colour: Color): Int {
+            var found = 0
+            for (x in 0 until pixels.width) {
+                for (y in 0 until pixels.height) {
+                    val pixel = pixels[x, y]
+                    if (abs(pixel.red - colour.red) < 0.02f &&
+                        abs(pixel.green - colour.green) < 0.02f &&
+                        abs(pixel.blue - colour.blue) < 0.02f
+                    ) {
+                        found++
+                    }
+                }
             }
+            return found
         }
-        assertTrue("arrow and check are missing: $white pixels", white > 100)
-        assertTrue("target rings are missing: $gold pixels", gold > 100)
-    }
 
-    private fun Color.isCloseTo(other: Color) =
-        abs(red - other.red) < 0.02f &&
-            abs(green - other.green) < 0.02f &&
-            abs(blue - other.blue) < 0.02f
+        assertTrue("leading stroke", count(Crimson) > 100)
+        assertTrue("upper stroke", count(if (dark) WarmWhite else Burgundy) > 100)
+        assertTrue("letters", count(if (dark) WarmWhite else Charcoal) > 200)
+    }
 }

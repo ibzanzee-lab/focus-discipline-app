@@ -1,5 +1,8 @@
 package com.isaacthevibecoder.focusdiscipline.ui.planner
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -7,15 +10,19 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Card
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -26,12 +33,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -41,6 +48,12 @@ import com.isaacthevibecoder.focusdiscipline.R
 import com.isaacthevibecoder.focusdiscipline.data.Status
 import com.isaacthevibecoder.focusdiscipline.domain.Action
 import com.isaacthevibecoder.focusdiscipline.domain.Entry
+import com.isaacthevibecoder.focusdiscipline.domain.executionOf
+import com.isaacthevibecoder.focusdiscipline.ui.components.ExecutionBar
+import com.isaacthevibecoder.focusdiscipline.ui.components.Panel
+import com.isaacthevibecoder.focusdiscipline.ui.components.ScreenHeader
+import com.isaacthevibecoder.focusdiscipline.ui.theme.ControlShape
+import com.isaacthevibecoder.focusdiscipline.ui.theme.Dimens
 import java.time.LocalDate
 
 @Composable
@@ -101,8 +114,12 @@ private fun PlannerScreen(state: PlannerState, viewModel: PlannerViewModel) {
             .fillMaxSize()
             .testTag("planner_list"),
         // Extra space at the bottom so the Add button never hides the last task.
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 96.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(
+            start = Dimens.margin,
+            end = Dimens.margin,
+            bottom = 96.dp,
+        ),
+        verticalArrangement = Arrangement.spacedBy(Dimens.item),
     ) {
         item(key = "header") { PlannerHeader(state, viewModel) }
 
@@ -137,6 +154,9 @@ private fun PlannerScreen(state: PlannerState, viewModel: PlannerViewModel) {
         ExtendedFloatingActionButton(
             onClick = { viewModel.newTask(state.selected) },
             icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
+            shape = ControlShape,
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             text = { Text(stringResource(R.string.add_task)) },
             modifier = Modifier
                 .align(Alignment.BottomEnd)
@@ -182,55 +202,48 @@ private fun PlannerHeader(state: PlannerState, viewModel: PlannerViewModel) {
     }
     val showingToday = state.today in dates
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            text = stringResource(R.string.tab_planner),
-            style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.semantics { heading() },
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.item)) {
+        ScreenHeader(
+            title = stringResource(R.string.tab_planner),
+            overline = stringResource(R.string.planner_overline),
+            trailing = { ModeSwitch(state.mode, viewModel::show) },
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
-                selected = state.mode == PlannerMode.DAY,
-                onClick = { viewModel.show(PlannerMode.DAY) },
-                label = { Text(stringResource(R.string.mode_day)) },
-                modifier = Modifier.testTag("mode_day"),
-            )
-            FilterChip(
-                selected = state.mode == PlannerMode.WEEK,
-                onClick = { viewModel.show(PlannerMode.WEEK) },
-                label = { Text(stringResource(R.string.mode_week)) },
-                modifier = Modifier.testTag("mode_week"),
-            )
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(
-                onClick = { viewModel.move(-1) },
-                modifier = Modifier.testTag("previous_period"),
-            ) {
-                Icon(
-                    painterResource(R.drawable.ic_previous),
-                    contentDescription = stringResource(R.string.previous),
-                )
-            }
-            TextButton(onClick = { picking = true }, modifier = Modifier.weight(1f)) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.titleMedium,
-                    textAlign = TextAlign.Center,
-                )
-            }
-            IconButton(
-                onClick = { viewModel.move(1) },
-                modifier = Modifier.testTag("next_period"),
-            ) {
-                Icon(
-                    painterResource(R.drawable.ic_next),
-                    contentDescription = stringResource(R.string.next),
-                )
-            }
-            if (!showingToday) {
-                TextButton(onClick = { viewModel.select(state.today) }) {
-                    Text(stringResource(R.string.today))
+        Panel(padding = PaddingValues()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(
+                    onClick = { viewModel.move(-1) },
+                    modifier = Modifier.testTag("previous_period"),
+                ) {
+                    Icon(
+                        painterResource(R.drawable.ic_previous),
+                        contentDescription = stringResource(R.string.previous),
+                    )
+                }
+                TextButton(
+                    onClick = { picking = true },
+                    shape = ControlShape,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+                if (!showingToday) {
+                    TextButton(onClick = { viewModel.select(state.today) }, shape = ControlShape) {
+                        Text(stringResource(R.string.today))
+                    }
+                }
+                IconButton(
+                    onClick = { viewModel.move(1) },
+                    modifier = Modifier.testTag("next_period"),
+                ) {
+                    Icon(
+                        painterResource(R.drawable.ic_next),
+                        contentDescription = stringResource(R.string.next),
+                    )
                 }
             }
         }
@@ -245,35 +258,65 @@ private fun PlannerHeader(state: PlannerState, viewModel: PlannerViewModel) {
     }
 }
 
+/** Day or week, as two joined blocks. */
+@Composable
+private fun ModeSwitch(mode: PlannerMode, onShow: (PlannerMode) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        shape = ControlShape,
+        border = BorderStroke(1.dp, colors.outline),
+        color = colors.surfaceContainer,
+    ) {
+        Row(modifier = Modifier.selectableGroup()) {
+            PlannerMode.entries.forEach { option ->
+                val selected = option == mode
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .background(if (selected) colors.primaryContainer else Color.Transparent)
+                        .selectable(selected = selected, role = Role.Tab) { onShow(option) }
+                        .heightIn(min = 44.dp)
+                        .widthIn(min = 68.dp)
+                        .padding(horizontal = 12.dp)
+                        .testTag("mode_${option.name.lowercase()}"),
+                ) {
+                    Text(
+                        text = stringResource(
+                            if (option == PlannerMode.DAY) R.string.mode_day else R.string.mode_week,
+                        ),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (selected) colors.onPrimaryContainer else colors.onSurface,
+                    )
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun Summary(entries: List<Entry>) {
-    // A task moved in advance is not counted. A missed one is, even after it moves.
-    val counted = entries.filter { it.status != Status.RESCHEDULED }
-    val done = counted.count { it.status == Status.COMPLETED }
-    Text(
-        text = stringResource(R.string.day_summary, done, counted.size),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+    val execution = executionOf(entries)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = stringResource(R.string.day_summary, execution.completed, execution.total),
+            style = MaterialTheme.typography.titleSmall,
+        )
+        ExecutionBar(execution.completed, execution.missed, execution.open)
+    }
 }
 
 @Composable
 private fun EmptyDay() {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.empty_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.secondary,
-            )
-            Text(
-                text = stringResource(R.string.empty_body),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
+    Panel {
+        Text(
+            text = stringResource(R.string.empty_title),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Text(
+            text = stringResource(R.string.empty_body),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -290,39 +333,50 @@ private fun WeekDayHeader(
     } else {
         formatDate(date)
     }
-    val counted = day.entries.filter { it.status != Status.RESCHEDULED }
+    val execution = executionOf(day.entries)
     val detail = if (day.entries.isEmpty()) {
         stringResource(R.string.nothing_planned)
     } else {
-        stringResource(
-            R.string.day_summary,
-            counted.count { it.status == Status.COMPLETED },
-            counted.size,
-        )
+        stringResource(R.string.day_summary, execution.completed, execution.total)
     }
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 8.dp)
-            .testTag("day_${date.toEpochDay()}"),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        TextButton(onClick = onOpen, modifier = Modifier.weight(1f)) {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                Text(name, style = MaterialTheme.typography.titleMedium)
+    Column(modifier = Modifier.testTag("day_${date.toEpochDay()}")) {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            // No button padding, so dates line up with everything else on the margin.
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp)
+                    .clickable(onClick = onOpen),
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Text(
+                    name,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = if (isToday) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
+                )
                 Text(
                     detail,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-        }
-        IconButton(onClick = onAdd) {
-            Icon(
-                painterResource(R.drawable.ic_add),
-                contentDescription = stringResource(R.string.add_on, formatDate(date)),
-            )
+            IconButton(onClick = onAdd) {
+                Icon(
+                    painterResource(R.drawable.ic_add),
+                    contentDescription = stringResource(R.string.add_on, formatDate(date)),
+                )
+            }
         }
     }
 }

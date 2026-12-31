@@ -87,12 +87,7 @@ jobs:
             adb shell am instrument -w -e restartStep check -e class com.isaacthevibecoder.focusdiscipline.RestartTest com.isaacthevibecoder.focusdiscipline.test/androidx.test.runner.AndroidJUnitRunner | tee restart.log
             grep -q "OK (1 test)" restart.log
             mkdir -p screenshots
-            adb shell am start -W -n com.isaacthevibecoder.focusdiscipline/.MainActivity
-            sleep 10
-            adb exec-out screencap -p > screenshots/home-light.png
-            adb shell cmd uimode night yes
-            sleep 8
-            adb exec-out screencap -p > screenshots/home-dark.png
+            for theme in light:no dark:yes; do adb shell cmd uimode night ${theme#*:}; adb shell am force-stop com.isaacthevibecoder.focusdiscipline; adb shell am start -W -n com.isaacthevibecoder.focusdiscipline/.MainActivity; sleep 8; i=0; for tab in home planner focus progress profile; do adb shell input tap $((108 + 216 * i)) 1980; sleep 3; adb exec-out screencap -p > screenshots/$tab-${theme%:*}.png; i=$((i + 1)); done; done
       - uses: actions/upload-artifact@v7
         with:
           name: screenshots

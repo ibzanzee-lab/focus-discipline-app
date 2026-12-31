@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="midnight_navy">#0B1630</color>
-    <color name="champagne_gold">#E3C88F</color>
-    <color name="window_background">#FAF7F0</color>
+    <color name="burgundy">#850D22</color>
+    <color name="crimson">#E51D3B</color>
+    <color name="warm_white">#FFF9F5</color>
+    <color name="window_background">#FFF9F5</color>
+    <color name="splash_mark">#850D22</color>
+    <bool name="light_system_bars">true</bool>
 </resources>

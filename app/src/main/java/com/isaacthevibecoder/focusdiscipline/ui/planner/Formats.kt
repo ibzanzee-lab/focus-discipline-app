@@ -19,3 +19,6 @@ fun formatTime(time: LocalTime): String {
     val pattern = if (DateFormat.is24HourFormat(LocalContext.current)) "HH:mm" else "h:mm a"
     return time.format(DateTimeFormatter.ofPattern(pattern))
 }
+
+fun formatWeekday(date: LocalDate): String =
+    date.format(DateTimeFormatter.ofPattern("EEE"))
