@@ -1,6 +1,10 @@
 package com.isaacthevibecoder.focusdiscipline
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -24,6 +28,7 @@ import com.isaacthevibecoder.focusdiscipline.ui.navigation.Destination
 import com.isaacthevibecoder.focusdiscipline.ui.navigation.FdxApp
 import com.isaacthevibecoder.focusdiscipline.ui.theme.FdxTheme
 import java.time.LocalDate
+import kotlin.math.abs
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -71,6 +76,21 @@ class LayoutTest {
     @Test
     fun darkWithLargeText() = checkEveryTab(dark = true, textScale = 1.3f)
 
+    @Test
+    fun theTextCheckCatchesClippedTextOnly() {
+        rule.setContent {
+            Column {
+                Text("Fits")
+                Text("A long line that cannot fit", maxLines = 1, modifier = Modifier.width(40.dp))
+            }
+        }
+
+        val found = textProblems(screenWidth = Int.MAX_VALUE)
+
+        assertEquals(found.toString(), 1, found.size)
+        assertTrue(found.single(), found.single().startsWith("\"A long line"))
+    }
+
     private fun checkEveryTab(dark: Boolean, textScale: Float) {
         rule.setContent {
             val density = LocalDensity.current.density
@@ -79,7 +99,15 @@ class LayoutTest {
             }
         }
 
-        val titleTops = mutableListOf<Dp>()
+        // Everything wrong is collected, so one run shows the whole picture.
+        val problems = mutableListOf<String>()
+        fun check(what: String, expected: Dp, actual: Dp) {
+            if (abs(expected.value - actual.value) > 1f) {
+                problems += "$what is $actual, not $expected"
+            }
+        }
+
+        var firstTitleTop: Dp? = null
         Destination.entries.forEach { destination ->
             val tab = destination.route
             rule.onNodeWithTag("tab_$tab").performClick()
@@ -96,36 +124,60 @@ class LayoutTest {
             val width = rule.onRoot().getBoundsInRoot().right
             val title = rule.onNodeWithTag("screen_title", useUnmergedTree = true)
                 .getBoundsInRoot()
-            assertClose("$tab: title left edge", 20.dp, title.left)
-            titleTops += title.top
+            check("$tab: title left edge", 20.dp, title.left)
+            check("$tab: title height on screen", firstTitleTop ?: title.top, title.top)
+            firstTitleTop = firstTitleTop ?: title.top
 
             val panels = rule.onAllNodes(isBox, useUnmergedTree = true)
             repeat(panels.fetchSemanticsNodes().size) { index ->
                 val panel = panels[index].getBoundsInRoot()
-                assertClose("$tab: panel $index left edge", 20.dp, panel.left)
-                assertClose("$tab: panel $index right edge", width - 20.dp, panel.right)
+                check("$tab: panel $index left edge", 20.dp, panel.left)
+                check("$tab: panel $index right edge", width - 20.dp, panel.right)
             }
 
-            assertNoClippedText(tab)
+            val screenWidth = rule.onRoot().fetchSemanticsNode().size.width
+            problems += textProblems(screenWidth).map { "$tab: $it" }
         }
-        titleTops.forEach { assertClose("titles sit at one height", titleTops.first(), it) }
+        assertEquals("", problems.joinToString("\n"))
     }
 
-    private fun assertNoClippedText(tab: String) {
+    /** Text that is cut off, spills out of its space, or has a word split over two lines. */
+    private fun textProblems(screenWidth: Int): List<String> {
         val texts = rule.onAllNodes(
             SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult),
             useUnmergedTree = true,
         ).fetchSemanticsNodes()
-        assertTrue("$tab has no text", texts.isNotEmpty())
-        texts.forEach { node ->
+        assertTrue("there is no text on screen", texts.isNotEmpty())
+
+        return texts.flatMap { node ->
             val results = mutableListOf<TextLayoutResult>()
             node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
-            val label = node.config.getOrNull(SemanticsProperties.Text)?.joinToString()
-            results.forEach {
-                assertTrue("$tab: \"$label\" does not fit", !it.hasVisualOverflow)
+            results.mapNotNull { layout ->
+                val text = layout.layoutInput.text.text
+                val lines = 0 until layout.lineCount
+                val widest = lines.maxOfOrNull {
+                    layout.getLineRight(it) - layout.getLineLeft(it)
+                } ?: 0f
+                val fault = when {
+                    layout.multiParagraph.didExceedMaxLines ||
+                        lines.any { layout.isLineEllipsized(it) } -> "is cut short"
+                    widest > node.size.width + 1 ->
+                        "is $widest wide in a space of ${node.size.width}"
+                    layout.multiParagraph.height > node.size.height + 1 ->
+                        "is taller than its space"
+                    lines.drop(1).any { splitsWord(text, layout.getLineStart(it)) } ->
+                        "splits a word"
+                    node.positionInRoot.x + node.size.width > screenWidth.toFloat() + 1 ->
+                        "runs off the screen"
+                    else -> null
+                }
+                fault?.let { "\"$text\" $it" }
             }
         }
     }
+
+    private fun splitsWord(text: String, at: Int) =
+        at > 0 && at < text.length && text[at - 1].isLetterOrDigit() && text[at].isLetterOrDigit()
 
     private val isBox = SemanticsMatcher("is a panel or task card") {
         val tag = it.config.getOrNull(SemanticsProperties.TestTag).orEmpty()
@@ -137,7 +189,4 @@ class LayoutTest {
 
     private fun count(matcher: SemanticsMatcher) =
         rule.onAllNodes(matcher, useUnmergedTree = true).fetchSemanticsNodes().size
-
-    private fun assertClose(what: String, expected: Dp, actual: Dp) =
-        assertEquals(what, expected.value, actual.value, 1f)
 }

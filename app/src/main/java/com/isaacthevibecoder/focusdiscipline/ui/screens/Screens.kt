@@ -27,7 +27,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -46,7 +45,6 @@ import com.isaacthevibecoder.focusdiscipline.ui.components.ScreenColumn
 import com.isaacthevibecoder.focusdiscipline.ui.components.ScreenHeader
 import com.isaacthevibecoder.focusdiscipline.ui.components.SectionLabel
 import com.isaacthevibecoder.focusdiscipline.ui.planner.PlannerDay
-import com.isaacthevibecoder.focusdiscipline.ui.planner.formatDate
 import com.isaacthevibecoder.focusdiscipline.ui.planner.formatShortDate
 import com.isaacthevibecoder.focusdiscipline.ui.planner.formatTime
 import com.isaacthevibecoder.focusdiscipline.ui.planner.formatWeekday
@@ -75,7 +73,7 @@ fun HomeScreen(onOpenPlanner: () -> Unit) {
             overline = if (now == null) {
                 ""
             } else {
-                stringResource(greetingFor(now.hour)) + " · " + formatDate(now.toLocalDate())
+                stringResource(greetingFor(now.hour)) + " · " + formatShortDate(now.toLocalDate())
             },
             fullLogo = true,
         )
@@ -181,7 +179,7 @@ private fun NextUpPanel(entries: List<Entry>) {
             ) {
                 val commitment = entry.commitment
                 val time = commitment.time
-                Column(modifier = Modifier.width(84.dp)) {
+                Column(modifier = Modifier.width(92.dp)) {
                     Text(
                         text = if (time == null) {
                             stringResource(R.string.type_anytime)
@@ -201,8 +199,6 @@ private fun NextUpPanel(entries: List<Entry>) {
                 Text(
                     text = commitment.title,
                     style = MaterialTheme.typography.bodyLarge,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
             }

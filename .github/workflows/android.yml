@@ -80,7 +80,7 @@ jobs:
             adb shell wm density 480
             ./gradlew connectedDebugAndroidTest --stacktrace || touch tests-failed
             find app/build -name 'TEST-*.xml' -exec grep -ho '<testsuite [^>]*>' {} + | grep testsuite
-            find app/build -name 'TEST-*.xml' -exec grep -h -B1 -A6 '<failure' {} + || true
+            find app/build -name 'TEST-*.xml' -exec grep -h -B1 -A40 '<failure' {} + || true
             test ! -e tests-failed
             ./gradlew installDebug installDebugAndroidTest
             adb shell am instrument -w -e restartStep save -e class com.isaacthevibecoder.focusdiscipline.RestartTest com.isaacthevibecoder.focusdiscipline.test/androidx.test.runner.AndroidJUnitRunner | tee restart.log

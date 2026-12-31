@@ -30,7 +30,7 @@
 
     <string name="planner_overline">Commitments</string>
 
-    <string name="this_week">This week · %1$s – %2$s</string>
+    <string name="this_week">Week · %1$s – %2$s</string>
     <string name="open_word">Open</string>
     <string name="execution_rate">Execution rate</string>
     <string name="no_results">Nothing completed or missed yet this week.</string>
