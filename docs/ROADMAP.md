@@ -26,10 +26,11 @@ Each phase is finished only when its build and tests pass.
 - [x] Burgundy and crimson themes, one layout grid on all five screens
 - [x] Today's execution on Home and this week's figures on Progress
 
-## Phase 4: Daily review
-- [ ] Mandatory review: planned against completed and missed
-- [ ] Reasons for misses, without shaming
-- [ ] Rescheduling history
+## Phase 4: Daily review (version 0.5.0)
+- [x] Review of any day up to today: completed against missed
+- [x] Reasons for misses, without shaming, saved on the phone
+- [ ] Make the review compulsory
+- [ ] A fuller rescheduling history (the review only shows where a missed task moved)
 
 ## Phase 5: Focus sessions
 - [ ] Study, Deep Work and Custom modes with a countdown timer

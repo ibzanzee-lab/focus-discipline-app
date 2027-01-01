@@ -43,6 +43,7 @@ import com.isaacthevibecoder.focusdiscipline.ui.components.Panel
 import com.isaacthevibecoder.focusdiscipline.ui.components.PrimaryButton
 import com.isaacthevibecoder.focusdiscipline.ui.components.ScreenColumn
 import com.isaacthevibecoder.focusdiscipline.ui.components.ScreenHeader
+import com.isaacthevibecoder.focusdiscipline.ui.components.SecondaryButton
 import com.isaacthevibecoder.focusdiscipline.ui.components.SectionLabel
 import com.isaacthevibecoder.focusdiscipline.ui.planner.PlannerDay
 import com.isaacthevibecoder.focusdiscipline.ui.planner.formatShortDate
@@ -63,7 +64,7 @@ private fun rememberOverview(): Overview? {
 }
 
 @Composable
-fun HomeScreen(onOpenPlanner: () -> Unit) {
+fun HomeScreen(onOpenPlanner: () -> Unit, onOpenReview: () -> Unit) {
     val overview = rememberOverview()
     val now = overview?.now
 
@@ -95,6 +96,13 @@ fun HomeScreen(onOpenPlanner: () -> Unit) {
                 modifier = Modifier
                     .padding(top = Dimens.item)
                     .testTag("open_planner"),
+            )
+            SecondaryButton(
+                text = stringResource(R.string.daily_review),
+                onClick = onOpenReview,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("open_review"),
             )
         }
     }
@@ -238,15 +246,16 @@ fun ProgressScreen() {
     }
 }
 
+/** Completed, missed and open side by side, for a week or for one day. */
 @Composable
-private fun Totals(week: Execution) {
+internal fun Totals(execution: Execution) {
     Panel(padding = PaddingValues()) {
         Row(modifier = Modifier.height(IntrinsicSize.Min)) {
-            Total(R.string.status_completed, week.completed, Modifier.weight(1f))
+            Total(R.string.status_completed, execution.completed, Modifier.weight(1f))
             VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Total(R.string.status_missed, week.missed, Modifier.weight(1f), alert = week.missed > 0)
+            Total(R.string.status_missed, execution.missed, Modifier.weight(1f), alert = execution.missed > 0)
             VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Total(R.string.open_word, week.open, Modifier.weight(1f))
+            Total(R.string.open_word, execution.open, Modifier.weight(1f))
         }
     }
 }

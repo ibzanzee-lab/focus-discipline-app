@@ -18,6 +18,15 @@ The code is organised so each part has one job. Folders are added when they are 
 - Past days cannot be edited. Changing a repeating task leaves earlier days as they were.
 - The execution rate is completed commitments out of completed plus missed.
 
+## Daily review
+
+- It opens from Home and sits on top of it; the five tabs are unchanged.
+- A reason can be saved only for a day that really is missed.
+- Reasons have their own table (`miss_reasons`), so saving one never changes the history,
+  and rescheduling a missed task keeps its reason on the original day.
+- This made the database version 2. Room upgrades version 1 automatically, and a test builds
+  a version 0.4.0 database to check that saved plans survive.
+
 ## Decisions
 
 | Decision | Reason |

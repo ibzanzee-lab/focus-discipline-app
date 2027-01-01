@@ -10,6 +10,7 @@
 | --- | --- |
 | Planner | Working: day and week views, three task types, priorities, reminders, repeats, statuses and rescheduling that keeps history. Saved on the phone. |
 | Home | Working: today's execution and what is next. |
+| Daily review | Working: completed against missed for any day up to today, with a reason for each miss. Not yet compulsory. |
 | Progress | Partly: this week only. No streaks or earlier weeks yet. |
 | Focus | Not built yet. |
 | Profile | About only. Accounts are not built yet. |

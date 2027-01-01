@@ -40,11 +40,15 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.isaacthevibecoder.focusdiscipline.ui.planner.PlannerRoute
+import com.isaacthevibecoder.focusdiscipline.ui.review.ReviewRoute
 import com.isaacthevibecoder.focusdiscipline.ui.screens.FocusScreen
 import com.isaacthevibecoder.focusdiscipline.ui.screens.HomeScreen
 import com.isaacthevibecoder.focusdiscipline.ui.screens.ProfileScreen
 import com.isaacthevibecoder.focusdiscipline.ui.screens.ProgressScreen
 import com.isaacthevibecoder.focusdiscipline.ui.theme.Dimens
+
+/** The daily review opens on top of Home, so the five tabs stay as they are. */
+private const val REVIEW_ROUTE = "review"
 
 @Composable
 fun FdxApp() {
@@ -52,7 +56,17 @@ fun FdxApp() {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: Destination.HOME.route
 
+    fun closeReview() {
+        // Checked first, so a double tap cannot close Home as well.
+        if (navController.currentDestination?.route == REVIEW_ROUTE) navController.popBackStack()
+    }
+
     fun open(destination: Destination) {
+        // Leave the review before changing tabs, so no tab comes back to it by surprise.
+        if (navController.currentDestination?.route == REVIEW_ROUTE) {
+            closeReview()
+            if (destination == Destination.HOME) return
+        }
         navController.navigate(destination.route) {
             // Keep Back predictable: it always returns to Home first.
             popUpTo(navController.graph.findStartDestination().id) { saveState = true }
@@ -61,7 +75,9 @@ fun FdxApp() {
         }
     }
 
-    Scaffold(bottomBar = { BottomBar(currentRoute, ::open) }) { innerPadding ->
+    val tabRoute = if (currentRoute == REVIEW_ROUTE) Destination.HOME.route else currentRoute
+
+    Scaffold(bottomBar = { BottomBar(tabRoute, ::open) }) { innerPadding ->
         NavHost(
             navController = navController,
             startDestination = Destination.HOME.route,
@@ -72,7 +88,12 @@ fun FdxApp() {
             Destination.entries.forEach { destination ->
                 composable(destination.route) {
                     when (destination) {
-                        Destination.HOME -> HomeScreen(onOpenPlanner = { open(Destination.PLANNER) })
+                        Destination.HOME -> HomeScreen(
+                            onOpenPlanner = { open(Destination.PLANNER) },
+                            onOpenReview = {
+                                navController.navigate(REVIEW_ROUTE) { launchSingleTop = true }
+                            },
+                        )
                         Destination.PLANNER -> PlannerRoute()
                         Destination.FOCUS -> FocusScreen()
                         Destination.PROGRESS -> ProgressScreen()
@@ -80,6 +101,7 @@ fun FdxApp() {
                     }
                 }
             }
+            composable(REVIEW_ROUTE) { ReviewRoute(onClose = ::closeReview) }
         }
     }
 }

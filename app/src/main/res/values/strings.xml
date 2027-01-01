@@ -132,4 +132,31 @@
     <string name="reminder_scheduled">Starts at %1$s</string>
     <string name="reminder_deadline">Due by %1$s</string>
     <string name="reminder_anytime">Planned for today</string>
+
+    <string name="daily_review">Daily review</string>
+    <string name="review_overline">Planned against done</string>
+    <string name="close">Close</string>
+    <string name="previous_day">Previous day</string>
+    <string name="next_day">Next day</string>
+    <string name="nothing_missed">Nothing missed.</string>
+    <string name="nothing_missed_yet">Nothing missed so far.</string>
+    <string name="nothing_completed">Nothing completed.</string>
+    <string name="nothing_completed_yet">Nothing completed yet.</string>
+    <string name="review_empty_title">Nothing to review</string>
+    <string name="review_empty_body">Nothing was planned for this day.</string>
+    <string name="review_moved">Rescheduled ahead of time: %1$d</string>
+    <string name="review_open">Open tasks count as missed if they are not done in time.</string>
+    <string name="no_reason">No reason recorded</string>
+    <string name="reason_is">Reason: %1$s</string>
+    <string name="add_reason">Add reason</string>
+    <string name="change_reason">Change reason</string>
+    <string name="reason_title">Why was it missed?</string>
+    <string name="reason_note">Note (optional)</string>
+    <string name="save_reason">Save reason</string>
+    <string name="cause_no_time">Ran out of time</string>
+    <string name="cause_forgot">Forgot</string>
+    <string name="cause_put_off">Put it off</string>
+    <string name="cause_too_tired">Too tired</string>
+    <string name="cause_urgent">Something urgent</string>
+    <string name="cause_other">Other</string>
 </resources>

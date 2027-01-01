@@ -138,7 +138,7 @@ fun EntryCard(
 }
 
 @Composable
-private fun details(entry: Entry): String {
+internal fun details(entry: Entry): String {
     val commitment = entry.commitment
     val time = commitment.time
     val kind = when {

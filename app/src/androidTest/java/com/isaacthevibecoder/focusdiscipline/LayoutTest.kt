@@ -15,6 +15,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -22,6 +23,8 @@ import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.isaacthevibecoder.focusdiscipline.data.Commitment
 import com.isaacthevibecoder.focusdiscipline.data.DayRecord
+import com.isaacthevibecoder.focusdiscipline.data.MissCause
+import com.isaacthevibecoder.focusdiscipline.data.MissReason
 import com.isaacthevibecoder.focusdiscipline.data.Priority
 import com.isaacthevibecoder.focusdiscipline.data.Status
 import com.isaacthevibecoder.focusdiscipline.ui.navigation.Destination
@@ -38,7 +41,7 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * Checks every tab for alignment on the shared grid and for clipped text, in both themes,
+ * Checks every tab and the daily review for alignment and clipped text, in both themes,
  * with the phone's normal text size and a larger one.
  */
 class LayoutTest {
@@ -57,7 +60,10 @@ class LayoutTest {
 
         val dao = app.database.dao()
         dao.save(DayRecord(dao.insert(task("Morning run")), today, Status.COMPLETED))
-        dao.save(DayRecord(dao.insert(task("Call the bank")), today, Status.MISSED))
+        val bank = dao.insert(task("Call the bank"))
+        dao.save(DayRecord(bank, today, Status.MISSED))
+        val note = "The branch closed early, so I will go first thing tomorrow morning."
+        dao.save(MissReason(bank, today, MissCause.URGENT, note, today.atTime(20, 0)))
         dao.insert(task("Finish the statistics assignment and submit it", Priority.HIGH))
     }
 
@@ -108,6 +114,26 @@ class LayoutTest {
         }
 
         var firstTitleTop: Dp? = null
+        fun checkScreen(name: String) {
+            rule.waitForIdle()
+            val width = rule.onRoot().getBoundsInRoot().right
+            val title = rule.onNodeWithTag("screen_title", useUnmergedTree = true)
+                .getBoundsInRoot()
+            check("$name: title left edge", 20.dp, title.left)
+            check("$name: title height on screen", firstTitleTop ?: title.top, title.top)
+            firstTitleTop = firstTitleTop ?: title.top
+
+            val panels = rule.onAllNodes(isBox, useUnmergedTree = true)
+            repeat(panels.fetchSemanticsNodes().size) { index ->
+                val panel = panels[index].getBoundsInRoot()
+                check("$name: panel $index left edge", 20.dp, panel.left)
+                check("$name: panel $index right edge", width - 20.dp, panel.right)
+            }
+
+            val screenWidth = rule.onRoot().fetchSemanticsNode().size.width
+            problems += textProblems(screenWidth).map { "$name: $it" }
+        }
+
         Destination.entries.forEach { destination ->
             val tab = destination.route
             rule.onNodeWithTag("tab_$tab").performClick()
@@ -119,25 +145,13 @@ class LayoutTest {
                 else -> null
             }
             if (loaded != null) rule.waitUntil(10_000) { count(hasTag(loaded)) >= 1 }
-            rule.waitForIdle()
-
-            val width = rule.onRoot().getBoundsInRoot().right
-            val title = rule.onNodeWithTag("screen_title", useUnmergedTree = true)
-                .getBoundsInRoot()
-            check("$tab: title left edge", 20.dp, title.left)
-            check("$tab: title height on screen", firstTitleTop ?: title.top, title.top)
-            firstTitleTop = firstTitleTop ?: title.top
-
-            val panels = rule.onAllNodes(isBox, useUnmergedTree = true)
-            repeat(panels.fetchSemanticsNodes().size) { index ->
-                val panel = panels[index].getBoundsInRoot()
-                check("$tab: panel $index left edge", 20.dp, panel.left)
-                check("$tab: panel $index right edge", width - 20.dp, panel.right)
-            }
-
-            val screenWidth = rule.onRoot().fetchSemanticsNode().size.width
-            problems += textProblems(screenWidth).map { "$tab: $it" }
+            checkScreen(tab)
         }
+
+        rule.onNodeWithTag("tab_home").performClick()
+        rule.onNodeWithTag("open_review").performScrollTo().performClick()
+        rule.waitUntil(10_000) { count(hasTag("missed_Call the bank")) >= 1 }
+        checkScreen("review")
         assertEquals("", problems.joinToString("\n"))
     }
 
