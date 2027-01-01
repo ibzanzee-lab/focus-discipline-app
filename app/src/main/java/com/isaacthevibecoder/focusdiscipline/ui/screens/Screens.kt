@@ -253,7 +253,12 @@ internal fun Totals(execution: Execution) {
         Row(modifier = Modifier.height(IntrinsicSize.Min)) {
             Total(R.string.status_completed, execution.completed, Modifier.weight(1f))
             VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Total(R.string.status_missed, execution.missed, Modifier.weight(1f), alert = execution.missed > 0)
+            Total(
+                label = R.string.status_missed,
+                value = execution.missed,
+                modifier = Modifier.weight(1f),
+                alert = execution.missed > 0,
+            )
             VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Total(R.string.open_word, execution.open, Modifier.weight(1f))
         }
