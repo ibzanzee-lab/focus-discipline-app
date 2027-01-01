@@ -11,6 +11,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
@@ -125,7 +126,8 @@ class LayoutTest {
 
             val panels = rule.onAllNodes(isBox, useUnmergedTree = true)
             repeat(panels.fetchSemanticsNodes().size) { index ->
-                val panel = panels[index].getBoundsInRoot()
+                // Unclipped, so a panel below the fold is measured too.
+                val panel = panels[index].getUnclippedBoundsInRoot()
                 check("$name: panel $index left edge", 20.dp, panel.left)
                 check("$name: panel $index right edge", width - 20.dp, panel.right)
             }
