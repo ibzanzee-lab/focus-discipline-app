@@ -52,8 +52,9 @@ fun ReviewRoute(onClose: () -> Unit) {
     val app = LocalContext.current.applicationContext as FocusDisciplineApplication
     val viewModel = viewModel<ReviewViewModel> { ReviewViewModel(app.repository) }
     val state by viewModel.state.collectAsStateWithLifecycle()
-    // The id of the missed task whose reason is being written.
-    var explaining by rememberSaveable { mutableStateOf<Long?>(null) }
+    // The missed task and day whose reason is being written. The day matters: if Android
+    // restarts the app, the box must not reopen over another day of a repeating task.
+    var explaining by rememberSaveable { mutableStateOf<String?>(null) }
     val current = state
 
     ScreenColumn("screen_review") {
@@ -78,12 +79,12 @@ fun ReviewRoute(onClose: () -> Unit) {
             Review(
                 review = current.review,
                 isToday = current.review.date == current.today,
-                onExplain = { explaining = it.entry.commitment.id },
+                onExplain = { explaining = reasonKey(it.entry) },
             )
         }
     }
 
-    val target = current?.review?.missed?.firstOrNull { it.entry.commitment.id == explaining }
+    val target = current?.review?.missed?.firstOrNull { reasonKey(it.entry) == explaining }
     if (target != null) {
         ReasonDialog(
             taskTitle = target.entry.commitment.title,
@@ -96,6 +97,8 @@ fun ReviewRoute(onClose: () -> Unit) {
         )
     }
 }
+
+private fun reasonKey(entry: Entry) = "${entry.commitment.id}-${entry.date.toEpochDay()}"
 
 @Composable
 private fun DaySwitcher(
