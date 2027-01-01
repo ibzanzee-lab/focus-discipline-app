@@ -61,3 +61,29 @@ data class DayRecord(
     /** Set once rescheduled. The record is then locked so history cannot be rewritten. */
     val movedTo: LocalDate? = null,
 )
+
+enum class MissCause { NO_TIME, FORGOT, PUT_OFF, TOO_TIRED, URGENT, OTHER }
+
+/**
+ * Why a commitment was missed on one day. Kept apart from [DayRecord] so that writing a reason
+ * never changes the history, and so it survives the day being rescheduled.
+ */
+@Entity(
+    tableName = "miss_reasons",
+    primaryKeys = ["commitmentId", "date"],
+    foreignKeys = [
+        ForeignKey(
+            entity = Commitment::class,
+            parentColumns = ["id"],
+            childColumns = ["commitmentId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+)
+data class MissReason(
+    val commitmentId: Long,
+    val date: LocalDate,
+    val cause: MissCause,
+    val note: String = "",
+    val recordedAt: LocalDateTime,
+)

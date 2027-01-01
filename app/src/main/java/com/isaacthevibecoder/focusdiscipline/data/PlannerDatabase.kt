@@ -1,5 +1,6 @@
 package com.isaacthevibecoder.focusdiscipline.data
 
+import androidx.room.AutoMigration
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Insert
@@ -89,9 +90,34 @@ interface PlannerDao {
 
     @Query("UPDATE commitments SET movedFromId = :newId WHERE movedFromId = :oldId AND movedFromDate >= :from")
     suspend fun relinkMovedCopies(oldId: Long, newId: Long, from: LocalDate)
+
+    @Query("SELECT * FROM miss_reasons")
+    fun observeMissReasons(): Flow<List<MissReason>>
+
+    @Query("SELECT * FROM miss_reasons")
+    suspend fun allMissReasons(): List<MissReason>
+
+    @Upsert
+    suspend fun save(reason: MissReason)
+
+    /** Reasons for rescheduled days stay, because those days stay in the history. */
+    @Query(
+        "DELETE FROM miss_reasons WHERE commitmentId = :id AND date >= :from AND date NOT IN " +
+            "(SELECT date FROM day_records WHERE commitmentId = :id AND movedTo IS NOT NULL)",
+    )
+    suspend fun deleteMissReasonsFrom(id: Long, from: LocalDate)
+
+    @Query("UPDATE miss_reasons SET commitmentId = :newId WHERE commitmentId = :oldId AND date >= :from")
+    suspend fun moveMissReasons(oldId: Long, newId: Long, from: LocalDate)
 }
 
-@Database(entities = [Commitment::class, DayRecord::class], version = 1, exportSchema = true)
+// Version 2 added the miss_reasons table. The upgrade only adds it; saved plans are not touched.
+@Database(
+    entities = [Commitment::class, DayRecord::class, MissReason::class],
+    version = 2,
+    exportSchema = true,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
+)
 @TypeConverters(Converters::class)
 abstract class PlannerDatabase : RoomDatabase() {
     abstract fun dao(): PlannerDao

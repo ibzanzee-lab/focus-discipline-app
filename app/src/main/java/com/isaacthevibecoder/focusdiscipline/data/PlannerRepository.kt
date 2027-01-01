@@ -2,6 +2,8 @@ package com.isaacthevibecoder.focusdiscipline.data
 
 import androidx.room.withTransaction
 import com.isaacthevibecoder.focusdiscipline.domain.Entry
+import com.isaacthevibecoder.focusdiscipline.domain.cleanNote
+import com.isaacthevibecoder.focusdiscipline.domain.entryOf
 import com.isaacthevibecoder.focusdiscipline.domain.occursOn
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -23,6 +25,7 @@ class PlannerRepository(
 
     val commitments = dao.observeCommitments()
     val records = dao.observeRecords()
+    val missReasons = dao.observeMissReasons()
 
     suspend fun add(commitment: Commitment): Long {
         val id = dao.insert(commitment)
@@ -43,6 +46,22 @@ class PlannerRepository(
             }
         }
         resync(id)
+    }
+
+    /**
+     * Records why a commitment was missed. Ignored unless that day really is missed. The day's
+     * record is left as it is.
+     */
+    suspend fun saveMissReason(entry: Entry, cause: MissCause, note: String) {
+        val id = entry.commitment.id
+        database.withTransaction {
+            val commitment = dao.commitment(id) ?: return@withTransaction
+            val record = dao.record(id, entry.date)
+            if (record == null && !commitment.occursOn(entry.date)) return@withTransaction
+            val status = entryOf(commitment, entry.date, record, now()).status
+            if (status != Status.MISSED) return@withTransaction
+            dao.save(MissReason(id, entry.date, cause, cleanNote(note), now()))
+        }
     }
 
     /** Copies the task to a new date and leaves the original day in the history. */
@@ -97,6 +116,7 @@ class PlannerRepository(
                     changed.copy(id = 0, startDate = from, endDate = old.endDate),
                 )
                 dao.moveRecords(id, created, from)
+                dao.moveMissReasons(id, created, from)
                 dao.relinkMovedCopies(id, created, from)
                 created
             }
@@ -113,6 +133,7 @@ class PlannerRepository(
             if (hasHistoryBefore(old, entry.date)) {
                 dao.update(old.copy(endDate = entry.date.minusDays(1)))
                 dao.deleteRecordsFrom(id, entry.date)
+                dao.deleteMissReasonsFrom(id, entry.date)
             } else {
                 unlockOriginal(old)
                 dao.deleteCommitment(id)

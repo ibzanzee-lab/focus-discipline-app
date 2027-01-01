@@ -2,6 +2,8 @@ package com.isaacthevibecoder.focusdiscipline
 
 import androidx.test.platform.app.InstrumentationRegistry
 import com.isaacthevibecoder.focusdiscipline.data.Commitment
+import com.isaacthevibecoder.focusdiscipline.data.MissCause
+import com.isaacthevibecoder.focusdiscipline.data.MissReason
 import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -25,11 +27,15 @@ class RestartTest {
         if (step == "save") {
             app.database.clearAllTables()
             val today = LocalDate.now()
-            app.database.dao().insert(
+            val id = app.database.dao().insert(
                 Commitment(title = title, startDate = today, createdOn = today),
+            )
+            app.database.dao().save(
+                MissReason(id, today, MissCause.OTHER, title, today.atStartOfDay()),
             )
         } else {
             assertEquals(listOf(title), app.database.dao().allCommitments().map { it.title })
+            assertEquals(listOf(title), app.database.dao().allMissReasons().map { it.note })
             app.database.clearAllTables()
         }
     }
