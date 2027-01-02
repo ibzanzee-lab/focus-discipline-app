@@ -1,5 +1,6 @@
 package com.isaacthevibecoder.focusdiscipline
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
@@ -12,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.test.platform.app.InstrumentationRegistry
 import com.isaacthevibecoder.focusdiscipline.domain.weekOf
@@ -52,8 +54,8 @@ class PlannerUiTest {
     @Test
     fun aDailyScheduledTaskAppearsTomorrow() {
         addTask("Morning run") {
-            rule.onNodeWithTag("type_SCHEDULED").performScrollTo().performClick()
-            rule.onNodeWithTag("repeat_DAILY").performScrollTo().performClick()
+            press("type_SCHEDULED")
+            press("repeat_DAILY")
         }
         waitForCard("Morning run", "9:00")
 
@@ -110,7 +112,7 @@ class PlannerUiTest {
         rule.onNodeWithText("Give your task a name.").performScrollTo().assertIsDisplayed()
 
         rule.onNodeWithTag("field_title").performScrollTo().performTextInput("Old idea")
-        rule.onNodeWithTag("save_task").performScrollTo().performClick()
+        press("save_task")
         waitForCard("Old idea", "To do")
 
         rule.onNodeWithTag("entry_Old idea").performClick()
@@ -125,7 +127,16 @@ class PlannerUiTest {
         rule.onNodeWithTag("add_task").performClick()
         rule.onNodeWithTag("field_title").performTextInput(title)
         fillIn()
-        rule.onNodeWithTag("save_task").performScrollTo().performClick()
+        press("save_task")
+    }
+
+    /**
+     * Presses a form button through its click action. Typing opens the keyboard, which slides in
+     * and moves the form, so a tap aimed at a spot on screen can miss. The empty-name test
+     * still taps Save on screen, before the keyboard opens.
+     */
+    private fun press(tag: String) {
+        rule.onNodeWithTag(tag).performSemanticsAction(SemanticsActions.OnClick)
     }
 
     private fun waitForCard(title: String, text: String) {

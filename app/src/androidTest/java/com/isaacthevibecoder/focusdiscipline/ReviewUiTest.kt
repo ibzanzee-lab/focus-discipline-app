@@ -1,5 +1,6 @@
 package com.isaacthevibecoder.focusdiscipline
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -9,6 +10,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.test.platform.app.InstrumentationRegistry
 import com.isaacthevibecoder.focusdiscipline.data.Commitment
@@ -67,7 +69,8 @@ class ReviewUiTest {
         rule.onNodeWithTag("save_reason").assertIsNotEnabled()
         rule.onNodeWithTag("cause_URGENT").performClick()
         rule.onNodeWithTag("reason_note").performTextInput("Family errand")
-        rule.onNodeWithTag("save_reason").performClick()
+        // The keyboard is sliding in and can move the dialog, so use the button's click action.
+        rule.onNodeWithTag("save_reason").performSemanticsAction(SemanticsActions.OnClick)
 
         waitFor("missed_Call the bank", "Reason: Something urgent")
         waitFor("missed_Call the bank", "Family errand")
