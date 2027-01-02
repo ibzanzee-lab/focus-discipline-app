@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "FocusDiscipline"
+rootProject.name = "FDX"
 include(":app")

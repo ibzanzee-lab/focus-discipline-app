@@ -16,3 +16,7 @@ local.properties
 keystore.properties
 google-services.json
 .env
+*.p12
+*.pfx
+fdx-key*
+fdx-release-key*

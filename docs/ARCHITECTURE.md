@@ -37,15 +37,12 @@ The code is organised so each part has one job. Folders are added when they are 
 | Room 2.8.5 | The mature release line; Room 3 is newer |
 | Logo drawn by `tools/brand.py` | One source for the app icon, in-app logo and brand files |
 | No phone cloud backup for now | Protects local data until a backup design is chosen |
+| Application ID `com.fdxdiscipline.app` | No personal names; permanent once people install it |
+| Signing happens outside Gradle | Only a small, reviewed CI job can see the key ([details](SIGNING.md)) |
 | No payments in early phases | The app starts free; premium features may come later |
 
 ## Open items
 
-- **Signing key:** the build uses a permanent key when the repository secrets
-  `TEST_KEYSTORE_BASE64` and `TEST_KEYSTORE_PASSWORD` exist (PKCS12, alias `focus-test`).
-  They are not set yet, so updates need an uninstall, which deletes saved plans.
-- **Application ID:** `com.isaacthevibecoder.focusdiscipline`. It can change until the app is
-  first published on Google Play, then it is permanent.
 - **Authentication provider:** not yet chosen.
 
 This repository is public. Never commit passwords, API keys or signing keys.

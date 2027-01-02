@@ -17,16 +17,17 @@
 
 See the [roadmap](docs/ROADMAP.md).
 
-## Get a test build
+## Get the app
+
+Installable, permanently signed APKs come only from release runs (branches `main` and
+`release/*`), which need approval:
 
 1. Open the **Actions** tab of this repository (you need to be signed in to GitHub).
-2. Tap the latest successful **Android build** run.
-3. Under **Artifacts**, download `focus-discipline-apk`.
-4. Unzip it and tap `app-debug.apk`. Android will ask you to allow the install.
+2. Tap a successful **Android build** run for a release branch.
+3. Under **Artifacts**, download `fdx-apk`, unzip it and tap `FDX.apk`.
 
-Until a permanent test signing key is set up, each build is signed with a temporary one, so
-you have to uninstall the old app before installing a newer one. **Uninstalling deletes the
-saved plans.**
+Newer releases install over older ones and keep the saved plans. See
+[signing, releases and recovery](docs/SIGNING.md).
 
 ## Brand
 

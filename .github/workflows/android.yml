@@ -2,7 +2,7 @@ name: Android build
 
 on:
   push:
-    branches: [main, "claude/**"]
+    branches: [main, "claude/**", "release/**"]
   pull_request:
   workflow_dispatch:
 
@@ -18,10 +18,14 @@ jobs:
     name: Build, unit tests and checks
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      TEST_KEYSTORE_PASSWORD: ${{ secrets.TEST_KEYSTORE_PASSWORD }}
     steps:
       - uses: actions/checkout@v7
+      - name: Refuse committed signing keys
+        run: |
+          if git ls-files | grep -iE '\.(jks|keystore|p12|pfx)$|fdx-key|fdx-release-key'; then
+            echo "::error::A signing key file is committed. Remove it and replace the key."
+            exit 1
+          fi
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -29,26 +33,23 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with:
           cache-provider: basic
-      - name: Use the permanent test signing key, if one is set up
-        env:
-          KEY: ${{ secrets.TEST_KEYSTORE_BASE64 }}
+      - run: ./gradlew assembleDebug assembleRelease testDebugUnitTest lintDebug --stacktrace
+      - name: Check that the database layout matches the committed one
         run: |
-          if [ -n "$KEY" ]; then
-            echo "$KEY" | base64 -d > "$RUNNER_TEMP/test-key.p12"
-            echo "TEST_KEYSTORE_FILE=$RUNNER_TEMP/test-key.p12" >> "$GITHUB_ENV"
-            echo "Signing with the permanent test key."
-          else
-            echo "No permanent key set up. Using a temporary key."
+          changed=$(git status --porcelain --untracked-files=all -- app/schemas | awk '{print $NF}')
+          if [ -n "$changed" ]; then
+            echo "::error::The database layout changed. Commit these files."
+            for file in $changed; do echo "== $file"; cat "$file"; done
+            exit 1
           fi
-      - run: ./gradlew assembleDebug testDebugUnitTest lintDebug --stacktrace
-      - name: Show the database layout
-        run: cat app/schemas/*/*.json
       - name: Show how many tests ran
         run: find app/build -name 'TEST-*.xml' -exec grep -ho '<testsuite [^>]*>' {} + | grep testsuite
+      # Not installable until it is signed. The debug build is deliberately not published:
+      # its key is temporary, so it could never be updated.
       - uses: actions/upload-artifact@v7
         with:
-          name: focus-discipline-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: fdx-release-unsigned
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error
 
   android10:
@@ -58,6 +59,11 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
+      - name: Get version 0.4.0, to check the two apps can sit side by side
+        uses: actions/checkout@v7
+        with:
+          ref: 99edbe7655c258549fad10203e1b88ff7b8af9ff
+          path: previous
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -65,6 +71,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with:
           cache-provider: basic
+      - name: Build version 0.4.0
+        working-directory: previous
+        run: ./gradlew assembleDebug
+      - uses: actions/download-artifact@v8
+        with:
+          name: fdx-release-unsigned
+          path: unsigned
       - name: Allow the emulator to use hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -83,14 +96,47 @@ jobs:
             find app/build -name 'TEST-*.xml' -exec grep -h -B1 -A40 '<failure' {} + || true
             test ! -e tests-failed
             ./gradlew installDebug installDebugAndroidTest
-            adb shell am instrument -w -e restartStep save -e class com.isaacthevibecoder.focusdiscipline.RestartTest com.isaacthevibecoder.focusdiscipline.test/androidx.test.runner.AndroidJUnitRunner | tee restart.log
+            adb shell am instrument -w -e restartStep save -e class com.fdxdiscipline.app.RestartTest com.fdxdiscipline.app.test/androidx.test.runner.AndroidJUnitRunner | tee restart.log
             grep -q "OK (1 test)" restart.log
-            adb shell am force-stop com.isaacthevibecoder.focusdiscipline
-            adb shell am instrument -w -e restartStep check -e class com.isaacthevibecoder.focusdiscipline.RestartTest com.isaacthevibecoder.focusdiscipline.test/androidx.test.runner.AndroidJUnitRunner | tee restart.log
+            adb shell am force-stop com.fdxdiscipline.app
+            adb shell am instrument -w -e restartStep check -e class com.fdxdiscipline.app.RestartTest com.fdxdiscipline.app.test/androidx.test.runner.AndroidJUnitRunner | tee restart.log
             grep -q "OK (1 test)" restart.log
+            tools/check-release.sh unsigned/app-release-unsigned.apk previous/app/build/outputs/apk/debug/app-debug.apk
             mkdir -p screenshots
-            for theme in light:no dark:yes; do adb shell cmd uimode night ${theme#*:}; adb shell am force-stop com.isaacthevibecoder.focusdiscipline; adb shell am start -W -n com.isaacthevibecoder.focusdiscipline/.MainActivity; sleep 8; i=0; for tab in home planner focus progress profile; do adb shell input tap $((108 + 216 * i)) 1980; sleep 3; adb exec-out screencap -p > screenshots/$tab-${theme%:*}.png; i=$((i + 1)); done; done
+            for theme in light:no dark:yes; do adb shell cmd uimode night ${theme#*:}; adb shell am force-stop com.fdxdiscipline.app; adb shell am start -W -n com.fdxdiscipline.app/.MainActivity; sleep 8; i=0; for tab in home planner focus progress profile; do adb shell input tap $((108 + 216 * i)) 1980; sleep 3; adb exec-out screencap -p > screenshots/$tab-${theme%:*}.png; i=$((i + 1)); done; done
       - uses: actions/upload-artifact@v7
         with:
           name: screenshots
           path: screenshots/
+
+  release:
+    name: Sign the release APK
+    needs: [build, android10]
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Holds the signing key. See docs/SIGNING.md.
+    environment: release
+    steps:
+      # Only GitHub's own actions, pinned to exact commits, run in the job that has the key.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: fdx-release-unsigned
+          path: unsigned
+      - name: Sign with the permanent FDX key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.FDX_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.FDX_KEYSTORE_PASSWORD }}
+        run: tools/sign-release.sh unsigned/app-release-unsigned.apk FDX.apk
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: fdx-apk
+          path: FDX.apk
+          if-no-files-found: error
