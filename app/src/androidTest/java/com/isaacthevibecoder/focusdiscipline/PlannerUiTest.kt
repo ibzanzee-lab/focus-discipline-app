@@ -1,5 +1,8 @@
 package com.isaacthevibecoder.focusdiscipline
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -14,6 +17,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.isaacthevibecoder.focusdiscipline.domain.weekOf
 import com.isaacthevibecoder.focusdiscipline.ui.planner.formatDate
 import java.time.LocalDate
+import kotlinx.coroutines.runBlocking
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -126,8 +130,28 @@ class PlannerUiTest {
 
     private fun waitForCard(title: String, text: String) {
         val card = hasTestTag("entry_$title") and hasText(text, substring = true)
-        rule.waitUntil(TIMEOUT) { rule.onAllNodes(card).fetchSemanticsNodes().isNotEmpty() }
+        try {
+            rule.waitUntil(TIMEOUT) { rule.onAllNodes(card).fetchSemanticsNodes().isNotEmpty() }
+        } catch (timeout: Throwable) {
+            // Say what was there instead, so a failure in the cloud build can be understood.
+            val saved = runBlocking { app.database.dao().allCommitments() }.map { it.title }
+            throw AssertionError(
+                "No card \"$title\" showing \"$text\". Saved: $saved. On screen: ${onScreen()}",
+                timeout,
+            )
+        }
     }
+
+    private fun onScreen(): String = rule
+        .onAllNodes(SemanticsMatcher("anything") { true }, useUnmergedTree = true)
+        .fetchSemanticsNodes()
+        .mapNotNull { node ->
+            val tag = node.config.getOrNull(SemanticsProperties.TestTag)
+            val words = node.config.getOrNull(SemanticsProperties.Text)?.joinToString()
+            val typed = node.config.getOrNull(SemanticsProperties.EditableText)?.text
+            listOfNotNull(tag, words, typed).joinToString("=").ifEmpty { null }
+        }
+        .joinToString(" | ")
 
     private fun waitForDate(date: LocalDate) {
         val label = hasText(formatDate(date))
