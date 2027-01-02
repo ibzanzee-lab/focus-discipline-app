@@ -57,7 +57,8 @@ launch() {
     adb shell pidof "$1" > /dev/null || fail "$1 stopped after starting"
 }
 
-export KEYSTORE_PASSWORD=throwaway-password
+# With a space inside, as a password may have.
+export KEYSTORE_PASSWORD="throwaway pass-word"
 keytool -genkeypair -storetype PKCS12 -keystore "$work/throwaway.p12" -alias fdx \
     -keyalg RSA -keysize 2048 -validity 1 -dname "CN=throwaway" -storepass:env KEYSTORE_PASSWORD
 KEYSTORE_BASE64=$(base64 -w0 "$work/throwaway.p12")
@@ -73,7 +74,9 @@ test ! -e "$work/refused.apk" || fail "left a wrongly signed APK behind"
 
 keytool -exportcert -keystore "$work/throwaway.p12" -alias fdx -storepass:env KEYSTORE_PASSWORD |
     sha256sum | cut -d' ' -f1 > "$work/throwaway.sha256"
-EXPECTED_CERT_FILE="$work/throwaway.sha256" tools/sign-release.sh "$unsigned" "$work/release.apk"
+# The extra new line stands for one picked up when a secret is pasted.
+KEYSTORE_PASSWORD="$KEYSTORE_PASSWORD"$'\n' EXPECTED_CERT_FILE="$work/throwaway.sha256" \
+    tools/sign-release.sh "$unsigned" "$work/release.apk"
 for apk in app/build/outputs/apk/debug/app-debug.apk \
     app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk; do
     "$apksigner" sign --ks "$work/throwaway.p12" --ks-key-alias fdx \

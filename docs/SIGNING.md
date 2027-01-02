@@ -9,23 +9,96 @@ installed app can never be updated again**, and uninstalling it deletes the save
 | | |
 | --- | --- |
 | Application ID | `com.fdxdiscipline.app` |
+| Made by | The owner, on a device they control |
 | Type | PKCS12 keystore, RSA 4096-bit, alias `fdx` |
-| Valid until | December 2056 |
 | Certificate SHA-256 | in [`signing/certificate.sha256`](../signing/certificate.sha256) |
 
-The fingerprint is public and safe to publish. The key and its password are secret and must
-never be put in this repository, an issue, or a public link.
+The fingerprint is public. The key file and its password are secret: never put them in this
+repository, an issue, a chat or a public link.
 
-Keep these three files:
+## 1. Make the key on an Android phone
 
-| File | What it is |
-| --- | --- |
-| `fdx-release-key.p12` | The key itself |
-| `fdx-key-password.txt` | Its password |
-| `fdx-key-for-github.txt` | The same key written as text, for pasting into GitHub |
+1. Install **Termux** from [F-Droid](https://f-droid.org/packages/com.termux/) or its
+   [GitHub releases](https://github.com/termux/termux-app/releases), not from Google Play.
+2. In a password manager, create and save a password of at least 20 letters and numbers.
+   Write a second copy on paper and keep it somewhere safe.
+3. In Termux, install the tools:
 
-Store them in at least two private places, for example a private cloud drive and a computer
-or USB stick. Keeping the password in a password manager, away from the key file, is safer.
+```
+pkg update && pkg upgrade -y
+pkg install -y openjdk-17 gh
+```
+
+4. Make the key. It asks for your password twice and shows nothing while you type.
+
+```
+mkdir -p ~/fdx-key && cd ~/fdx-key
+keytool -genkeypair -storetype PKCS12 -keystore fdx-release-key.p12 -alias fdx -keyalg RSA -keysize 4096 -sigalg SHA256withRSA -validity 10950 -dname "CN=FDX, O=FDX"
+```
+
+## 2. Back it up
+
+1. Copy the key file to your Downloads folder (allow storage access when asked):
+
+```
+termux-setup-storage
+cp ~/fdx-key/fdx-release-key.p12 ~/storage/downloads/
+```
+
+2. Upload it to a private Google Drive folder (turn on 2-Step Verification), and copy it to
+   one other place, such as a computer or USB drive. Do not keep the password beside it.
+3. Delete it from Downloads, download the Drive copy again, and check that it opens:
+
+```
+keytool -list -keystore ~/storage/downloads/fdx-release-key.p12 -alias fdx
+```
+
+   The answer includes `PrivateKeyEntry`. Then delete that download too.
+
+## 3. Record the public fingerprint
+
+```
+cd ~/fdx-key
+keytool -exportcert -keystore fdx-release-key.p12 -alias fdx -file fdx-cert.der
+sha256sum fdx-cert.der
+```
+
+The 64 characters it prints are safe to share. Put them in `signing/certificate.sha256`.
+
+## 4. Create the GitHub environment
+
+In the repository on GitHub, before adding any secret:
+
+1. **Settings → Environments → New environment**, named `release`.
+2. Under **Deployment branches and tags**, choose **Selected branches and tags** and add
+   `main` and `release/*`.
+3. Tick **Required reviewers** and add yourself. Leave **Prevent self-review** off. Nothing
+   can then be signed without your approval.
+
+## 5. Add the two secrets
+
+From Termux, so the long key text never has to be copied by hand:
+
+```
+cd ~/fdx-key
+gh auth login
+```
+
+Choose **GitHub.com**, **HTTPS** and **Login with a web browser**. Then:
+
+```
+base64 -w0 fdx-release-key.p12 | gh secret set FDX_KEYSTORE_BASE64 --env release --repo ibzanzee-lab/focus-discipline-app
+gh secret set FDX_KEYSTORE_PASSWORD --env release --repo ibzanzee-lab/focus-discipline-app
+gh auth logout
+```
+
+The second command asks you to paste the password.
+
+## 6. Check the setup without releasing
+
+Push a branch named `release/signing-check`, then approve the run under **Actions**. The
+release job signs the APK, checks the key's fingerprint and the signature, and publishes
+nothing. A green run means the secrets, password and fingerprint all match.
 
 ## How a release is signed
 
@@ -33,24 +106,9 @@ or USB stick. Keeping the password in a password manager, away from the key file
 2. The Android 10 job tests that same file with a throwaway key (`tools/check-release.sh`):
    it installs over an earlier build without losing saved plans, sits beside version 0.4.0,
    and a wrong key is refused.
-3. The release job signs it (`tools/sign-release.sh`) and uploads `fdx-apk`. It runs only
-   for `main` and `release/*`, reads the key from the GitHub environment named `release`,
-   and stops if the key does not match the fingerprint above.
-
-## Set up GitHub (once)
-
-In the repository on GitHub:
-
-1. **Settings → Environments → New environment**, named `release`.
-2. Under **Deployment branches and tags**, choose **Selected branches and tags** and add
-   `main` and `release/*`.
-3. Tick **Required reviewers** and add yourself. Leave **Prevent self-review** off. Nothing
-   can then be signed without your approval.
-4. Add two **environment secrets** (not repository secrets):
-   - `FDX_KEYSTORE_BASE64`: everything in `fdx-key-for-github.txt`
-   - `FDX_KEYSTORE_PASSWORD`: everything in `fdx-key-password.txt`
-
-Use your saved backup copies for this, which also proves the backup works.
+3. The release job signs it (`tools/sign-release.sh`). It runs only for `main` and
+   `release/*`, reads the key from the `release` environment, and stops if the key does not
+   match the fingerprint.
 
 ## Release a new version
 
@@ -68,25 +126,24 @@ ID changed. Plans do not move between them.
 
 | What happened | What to do |
 | --- | --- |
-| GitHub secrets deleted or wrong | Add them again from your backup. GitHub never shows a saved secret. |
+| GitHub secrets deleted or wrong | Repeat step 5 using a backup. GitHub never shows a saved secret. |
 | One backup copy lost | Make a new copy from the other one. |
 | Key or password lost everywhere | Updates are no longer possible. A new key means uninstalling, which deletes saved plans. |
 | Someone else may have the key | If nobody has installed a release yet, simply make a new key. Otherwise Android 9 and newer can move to a new key if the old key approves it (`apksigner rotate`). Android 8 still needs the old key, so plan this carefully. |
-| Release job says "not the FDX signing key" | The wrong text was pasted into the secret. Paste it again. |
+| Release job says "not the FDX signing key" | The secrets hold a different key from the fingerprint. Repeat step 5. |
 
-To replace the key before any release: create it with the command below, put the new
-fingerprint in `signing/certificate.sha256`, and update both secrets.
+## Rules for apps outside Google Play
 
-```
-keytool -genkeypair -storetype PKCS12 -keystore fdx-release-key.p12 -alias fdx \
-  -keyalg RSA -keysize 4096 -validity 10950 -dname "CN=FDX, O=FDX"
-```
+Checked on 2 January 2027. Check again before sharing the app.
 
-## Later
-
-- **Google Play:** Play makes its own app signing key by default. To have Play and direct
-  downloads share one signature, choose to provide this key when first setting up the app.
-- **Developer verification:** Google is extending a rule that apps on certified Android
-  phones be registered by a verified developer, linking the application ID to this key.
-  Check the [current rules](https://developer.android.com/developer-verification) before
-  sharing the app with others.
+- **Application ID:** follows Android's naming rules. It cannot change after people install it.
+- **Signature:** scheme v2 or newer is required; the release job refuses anything else.
+- **Developer verification:** Google began a worldwide rollout in January 2027, starting with
+  app stores and widening over several months to all installs on certified phones. Register
+  `com.fdxdiscipline.app` with the fingerprint above in the
+  [Android Developer Console](https://developer.android.com/developer-verification). A
+  [limited distribution account](https://support.google.com/android-developer-console/answer/17131204)
+  is free for up to 50 devices and needs 2-Step Verification and a Google payments profile.
+  Full distribution needs identity verification and a fee.
+- **Google Play (later):** to give Play and direct downloads one signature, choose to provide
+  this key when first setting up the app, instead of letting Play make one.

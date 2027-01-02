@@ -135,7 +135,12 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.FDX_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.FDX_KEYSTORE_PASSWORD }}
         run: tools/sign-release.sh unsigned/app-release-unsigned.apk FDX.apk
+      # Pushing release/signing-check proves the secrets work without publishing an APK.
+      - name: Report the signing check
+        if: github.ref == 'refs/heads/release/signing-check'
+        run: echo "::notice::Signing setup verified. No APK was published."
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: github.ref != 'refs/heads/release/signing-check'
         with:
           name: fdx-apk
           path: FDX.apk
